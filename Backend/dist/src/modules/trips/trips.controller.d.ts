@@ -22,8 +22,16 @@ export declare class TripsController {
         travelerCount: number;
         startDate: Date | null;
         endDate: Date | null;
+        notes: string | null;
         totalDays: number | null;
         shareToken: string | null;
+        slug: string;
+        tripType: string;
+        budgetTotal: import("@prisma/client-runtime-utils").Decimal | null;
+        currency: string;
+        coverImage: string | null;
+        deletedAt: Date | null;
+        clonedFromTripId: string | null;
     }>;
     getUserTrips(user: any, filters: FilterTripsDto): Promise<any>;
     getTripById(id: string, user: any): Promise<import("./responses/trip.response").TripResponse>;
@@ -58,8 +66,8 @@ export declare class TripsController {
                 description: string | null;
                 updatedAt: Date;
                 slug: string;
-                districtId: string;
                 coverImage: string | null;
+                districtId: string;
                 latitude: number;
                 longitude: number;
                 isActive: boolean;
@@ -101,8 +109,16 @@ export declare class TripsController {
         travelerCount: number;
         startDate: Date | null;
         endDate: Date | null;
+        notes: string | null;
         totalDays: number | null;
         shareToken: string | null;
+        slug: string;
+        tripType: string;
+        budgetTotal: import("@prisma/client-runtime-utils").Decimal | null;
+        currency: string;
+        coverImage: string | null;
+        deletedAt: Date | null;
+        clonedFromTripId: string | null;
     }>;
     updateTrip(tripId: string, dto: UpdateTripDto, user: any): Promise<{
         id: string;
@@ -119,8 +135,16 @@ export declare class TripsController {
         travelerCount: number;
         startDate: Date | null;
         endDate: Date | null;
+        notes: string | null;
         totalDays: number | null;
         shareToken: string | null;
+        slug: string;
+        tripType: string;
+        budgetTotal: import("@prisma/client-runtime-utils").Decimal | null;
+        currency: string;
+        coverImage: string | null;
+        deletedAt: Date | null;
+        clonedFromTripId: string | null;
     }>;
     deleteTrip(tripId: string, user: any): Promise<{
         message: string;

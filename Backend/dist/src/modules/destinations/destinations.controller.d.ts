@@ -13,8 +13,8 @@ export declare class DestinationsController {
         description: string | null;
         updatedAt: Date;
         slug: string;
-        districtId: string;
         coverImage: string | null;
+        districtId: string;
         latitude: number;
         longitude: number;
         isActive: boolean;
@@ -38,8 +38,8 @@ export declare class DestinationsController {
         description: string | null;
         updatedAt: Date;
         slug: string;
-        districtId: string;
         coverImage: string | null;
+        districtId: string;
         latitude: number;
         longitude: number;
         isActive: boolean;
