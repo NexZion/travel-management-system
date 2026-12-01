@@ -51,11 +51,11 @@ export declare class UsersService {
                 roleId: string;
             })[];
         } & {
+            password: string;
             id: string;
             full_name: string;
             email: string;
             phone: string;
-            password: string;
             avatar: string | null;
             is_verified: boolean;
             status: import("@prisma/client").$Enums.UserStatus;
