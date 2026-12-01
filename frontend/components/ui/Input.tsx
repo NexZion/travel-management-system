@@ -47,13 +47,16 @@ export default function Input({
             "outline-none placeholder:text-slate-400",
             className,
           ].join(" ")}
-          aria-invalid={Boolean(error)}
           {...props}
+          aria-invalid={error ? true : props["aria-invalid"]}
+          aria-describedby={
+            error ? `${inputId}-error` : props["aria-describedby"]
+          }
         />
       </div>
 
       {error && (
-        <p className="text-xs text-red-600" role="alert">
+        <p id={`${inputId}-error`} className="text-xs text-red-600" role="alert">
           {error}
         </p>
       )}

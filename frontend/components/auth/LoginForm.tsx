@@ -4,37 +4,69 @@ import { useState, type FormEvent } from "react";
 import { FiMail } from "react-icons/fi";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
-import Checkbox from "@/components/ui/Checkbox";
+import AuthFeedback from "@/components/auth/AuthFeedback";
 import PasswordInput from "@/components/auth/PasswordInput";
 import AuthOptionsRow from "@/components/auth/AuthOptionsRow";
 import SocialLoginButtons from "@/components/auth/SocialLoginButtons";
+import { getEmailError } from "@/components/auth/validation";
+
+type LoginErrors = {
+  email?: string;
+  password?: string;
+};
 
 export default function LoginForm() {
   const [rememberMe, setRememberMe] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [errors, setErrors] = useState<LoginErrors>({});
+  const [feedback, setFeedback] = useState<{
+    type: "error" | "success";
+    message: string;
+  } | null>(null);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError("");
+    const nextErrors: LoginErrors = {};
+    const emailError = getEmailError(email);
 
-    if (!email.trim() || !password) {
-      setError("Please enter your email and password.");
+    if (emailError) nextErrors.email = emailError;
+    if (!password) nextErrors.password = "Enter your password.";
+
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
+      setFeedback({
+        type: "error",
+        message: "Please correct the highlighted fields.",
+      });
       return;
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setError("Please enter a valid email address.");
-      return;
-    }
+    setFeedback({
+      type: "success",
+      message:
+        "Demo validation passed. No account was signed in because authentication is not connected.",
+    });
+  }
 
-    // TODO: Connect this form to the backend authentication API.
-    setError("Login API is not connected yet.");
+  function clearFieldError(field: keyof LoginErrors) {
+    setErrors((current) => {
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
+    setFeedback(null);
+  }
+
+  function showProviderNotice(provider: "Google" | "Apple") {
+    setFeedback({
+      type: "error",
+      message: `${provider} sign-in is unavailable in this frontend demo.`,
+    });
   }
 
   return (
-    <form onSubmit={handleSubmit} className="w-full space-y-5">
+    <form noValidate onSubmit={handleSubmit} className="w-full space-y-5">
       <Input
         label="Email address"
         name="email"
@@ -44,33 +76,33 @@ export default function LoginForm() {
         placeholder="Enter your email address"
         leftIcon={<FiMail size={18} />}
         value={email}
-        onChange={(event) => setEmail(event.target.value)}
+        error={errors.email}
+        onChange={(event) => {
+          setEmail(event.target.value);
+          clearFieldError("email");
+        }}
         required
       />
 
-      <div className="space-y-2">
-        <PasswordInput
-          name="password"
-          placeholder="Enter your password"
-          autoComplete="current-password"
-          value={password}
-          onChange={setPassword}
-          required
-        />
-
-        <p className="hidden">Password field integration placeholder</p>
-      </div>
+      <PasswordInput
+        name="password"
+        placeholder="Enter your password"
+        autoComplete="current-password"
+        value={password}
+        error={errors.password}
+        onChange={(value) => {
+          setPassword(value);
+          clearFieldError("password");
+        }}
+        required
+      />
 
       <AuthOptionsRow
         rememberMe={rememberMe}
         onRememberMeChange={setRememberMe}
       />
 
-      {error && (
-        <p role="alert" className="text-sm text-red-600">
-          {error}
-        </p>
-      )}
+      {feedback && <AuthFeedback {...feedback} />}
 
       <Button type="submit" fullWidth size="lg">
         Sign In
@@ -83,8 +115,8 @@ export default function LoginForm() {
       </div>
 
       <SocialLoginButtons
-        onGoogleClick={() => setError("Google sign-in is not connected yet.")}
-        onAppleClick={() => setError("Apple sign-in is not connected yet.")}
+        onGoogleClick={() => showProviderNotice("Google")}
+        onAppleClick={() => showProviderNotice("Apple")}
       />
     </form>
   );
