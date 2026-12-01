@@ -245,19 +245,25 @@ export const NAV_LINKS = [
 ];
 
 export const DESTINATIONS = [
-  { title: "Mountains & Nature", text: "Hike through misty hills, discover waterfalls, and experience the island's most scenic routes.", img: "/images/destinations/mountains.jpg" },
-  { title: "Beaches & Islands", text: "Relax on the coast, explore island hideaways, and soak up the laid-back rhythm of the ocean.", img: "/images/destinations/beaches.jpg" },
-  { title: "Wildlife & Adventure", text: "Go on safari, trek through forests, and encounter the wild beauty of Sri Lanka's national parks.", img: "/images/destinations/wildlife.jpg" },
-  { title: "Heritage & Culture", text: "Visit ancient sites, learn local traditions, and connect with the stories behind every landmark.", img: "/images/destinations/heritage.jpg" },
-];
+  { title: "Mountains & Nature", text: "Hike through misty hills, discover waterfalls, and experience the island's most scenic routes.", visual: "mountains" },
+  { title: "Beaches & Islands", text: "Relax on the coast, explore island hideaways, and soak up the laid-back rhythm of the ocean.", visual: "beaches" },
+  { title: "Wildlife & Adventure", text: "Go on safari, trek through forests, and encounter the wild beauty of Sri Lanka's national parks.", visual: "wildlife" },
+  { title: "Heritage & Culture", text: "Visit ancient sites, learn local traditions, and connect with the stories behind every landmark.", visual: "heritage" },
+] as const;
 
 export const EXPERIENCES = [
-  ["Village Experiences", "village"], ["Food Trails", "food"], ["Wildlife Safaris", "safari"], ["Camping Experiences", "camping"],
-  ["Waterfall Adventures", "waterfall"], ["Cultural Tours", "cultural"], ["Hiking Expeditions", "hiking"], ["Photography Tours", "photography"],
-].map(([title, k]) => ({ title, img: `/images/experiences/${k}.jpg` }));
+  { title: "Village Experiences", visual: "village" },
+  { title: "Food Trails", visual: "food" },
+  { title: "Wildlife Safaris", visual: "safari" },
+  { title: "Camping Experiences", visual: "camping" },
+  { title: "Waterfall Adventures", visual: "waterfall" },
+  { title: "Cultural Tours", visual: "cultural" },
+  { title: "Hiking Expeditions", visual: "hiking" },
+  { title: "Photography Tours", visual: "photography" },
+] as const;
 
 export const TESTIMONIALS = [
-  { quote: "Planning our trip became incredibly easy. We discovered places we never knew existed.", name: "Sarah M.", img: "/images/vendors/sarah.jpg" },
-  { quote: "The itinerary recommendations matched our budget perfectly.", name: "Nuwan P.", img: "/images/vendors/nuwan.jpg" },
-  { quote: "A genuinely glowing review.", name: "Ayesha R.", img: "/images/vendors/ayesha.jpg" },
+  { quote: "Planning our trip became incredibly easy. We discovered places we never knew existed.", name: "Sarah M.", initials: "SM" },
+  { quote: "The itinerary recommendations matched our budget perfectly.", name: "Nuwan P.", initials: "NP" },
+  { quote: "A genuinely glowing review.", name: "Ayesha R.", initials: "AR" },
 ];

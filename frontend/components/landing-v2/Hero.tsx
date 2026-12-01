@@ -16,7 +16,7 @@ export default function Hero() {
           {["Verified vendors", "Budget-aware planning", "Hidden gems"].map((t) => <li key={t} className="rounded-full border border-line bg-white px-3 py-1">{t}</li>)}
         </ul>
       </div>
-      <Image src="/images/landing-hero.jpg" alt="Winding road through Sri Lankan tea hills" width={640} height={520} priority className="h-[320px] w-full rounded-2xl object-cover shadow-lg md:h-[420px]" />
+      <Image src="/images/auth-travel.jpg" alt="Sri Lankan mountain landscape" width={640} height={520} priority className="h-[320px] w-full rounded-2xl object-cover shadow-lg md:h-[420px]" />
     </section>
   );
 }

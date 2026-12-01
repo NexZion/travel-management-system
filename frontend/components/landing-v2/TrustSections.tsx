@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { Building2, MapPin, Bus, Star } from "lucide-react";
 import SectionHead from "@/components/ui/SectionHead";
 import Button from "@/components/ui/Button";
@@ -58,7 +57,12 @@ export function Testimonials() {
           <figure key={t.name} className="card p-6 shadow-sm">
             <blockquote className="text-sm font-medium">“{t.quote}”</blockquote>
             <figcaption className="mt-4 flex items-center gap-3 text-xs">
-              <Image src={t.img} alt="" width={32} height={32} className="h-8 w-8 rounded-full object-cover" />
+              <span
+                aria-hidden="true"
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sky-100 text-[10px] font-bold text-sky-700"
+              >
+                {t.initials}
+              </span>
               <span>
                 <span className="block font-semibold">{t.name}</span>
                 <span className="flex items-center gap-0.5 text-muted">5.0 {Array.from({ length: 5 }).map((_, i) => <Star key={i} size={10} className="fill-primary text-primary" aria-hidden />)}</span>

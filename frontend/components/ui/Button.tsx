@@ -1,4 +1,5 @@
 
+import Link, { type LinkProps } from "next/link";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 export type ButtonVariant =
@@ -6,17 +7,42 @@ export type ButtonVariant =
   | "secondary"
   | "outline"
   | "ghost"
-  | "danger";
+  | "danger"
+  | "light";
 
 export type ButtonSize = "sm" | "md" | "lg";
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+type SharedButtonProps = {
   variant?: ButtonVariant;
   size?: ButtonSize;
-  loading?: boolean;
   fullWidth?: boolean;
+  className?: string;
   children: ReactNode;
 };
+
+type ButtonActionProps = SharedButtonProps &
+  Omit<
+    ButtonHTMLAttributes<HTMLButtonElement>,
+    keyof SharedButtonProps | "disabled" | "type"
+  > & {
+    href?: never;
+    disabled?: boolean;
+    loading?: boolean;
+    type?: ButtonHTMLAttributes<HTMLButtonElement>["type"];
+  };
+
+type ButtonLinkProps = SharedButtonProps &
+  Omit<
+    LinkProps,
+    keyof SharedButtonProps | "href" | "type"
+  > & {
+    href: LinkProps["href"];
+    disabled?: never;
+    loading?: never;
+    type?: never;
+  };
+
+export type ButtonProps = ButtonActionProps | ButtonLinkProps;
 
 const baseStyles =
   "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50";
@@ -32,6 +58,8 @@ const variantStyles: Record<ButtonVariant, string> = {
     "bg-transparent text-slate-700 hover:bg-slate-100",
   danger:
     "bg-red-600 text-white hover:bg-red-700 active:bg-red-800",
+  light:
+    "bg-white text-sky-700 hover:bg-sky-50 active:bg-sky-100",
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
@@ -40,32 +68,65 @@ const sizeStyles: Record<ButtonSize, string> = {
   lg: "min-h-12 px-5 text-sm",
 };
 
-export default function Button({
-  variant = "primary",
-  size = "md",
-  loading = false,
-  fullWidth = false,
-  disabled,
-  type = "button",
-  className = "",
-  children,
-  ...props
-}: ButtonProps) {
+function getClassName(
+  variant: ButtonVariant,
+  size: ButtonSize,
+  fullWidth: boolean,
+  className: string,
+) {
+  return [
+    baseStyles,
+    variantStyles[variant],
+    sizeStyles[size],
+    fullWidth ? "w-full" : "",
+    className,
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+export default function Button(props: ButtonProps) {
+  if (props.href !== undefined) {
+    const {
+      href,
+      variant = "primary",
+      size = "md",
+      fullWidth = false,
+      className = "",
+      children,
+      ...linkProps
+    } = props;
+
+    return (
+      <Link
+        href={href}
+        className={getClassName(variant, size, fullWidth, className)}
+        {...linkProps}
+      >
+        {children}
+      </Link>
+    );
+  }
+
+  const {
+    variant = "primary",
+    size = "md",
+    loading = false,
+    fullWidth = false,
+    disabled,
+    type = "button",
+    className = "",
+    children,
+    ...buttonProps
+  } = props;
+
   return (
     <button
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={[
-        baseStyles,
-        variantStyles[variant],
-        sizeStyles[size],
-        fullWidth ? "w-full" : "",
-        className,
-      ]
-        .filter(Boolean)
-        .join(" ")}
-      {...props}
+      className={getClassName(variant, size, fullWidth, className)}
+      {...buttonProps}
     >
       {loading && (
         <span
@@ -73,7 +134,6 @@ export default function Button({
           className="h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent"
         />
       )}
-
       {children}
     </button>
   );

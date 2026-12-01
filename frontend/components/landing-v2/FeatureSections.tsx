@@ -1,7 +1,7 @@
-import Image from "next/image";
 import { Sparkles, ShieldCheck, Wallet, CircleCheck, Bot, LineChart, Users, type LucideIcon } from "lucide-react";
 import SectionHead from "@/components/ui/SectionHead";
 import Button from "@/components/ui/Button";
+import TravelImagePlaceholder from "@/components/ui/TravelImagePlaceholder";
 
 type Item = { icon: LucideIcon; title: string; text: string };
 
@@ -44,7 +44,11 @@ export function AICompanion() {
         </ul>
         <Button href="/trips/new" className="mt-6">Try AI Trip Planning</Button>
       </div>
-      <Image src="/images/destinations/ai-planner.jpg" alt="Laptop showing a Sri Lanka trip map" width={640} height={460} className="h-[320px] w-full rounded-2xl object-cover shadow-lg md:h-[380px]" />
+      <TravelImagePlaceholder
+        kind="planner"
+        label="Trip planning"
+        className="h-[320px] w-full rounded-2xl shadow-lg md:h-[380px]"
+      />
     </section>
   );
 }

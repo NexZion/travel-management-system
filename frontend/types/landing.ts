@@ -1,5 +1,20 @@
 import type { IconType } from "react-icons";
 
+export type TravelVisual =
+  | "mountains"
+  | "beaches"
+  | "wildlife"
+  | "heritage"
+  | "village"
+  | "food"
+  | "safari"
+  | "camping"
+  | "waterfall"
+  | "cultural"
+  | "hiking"
+  | "photography"
+  | "planner";
+
 export type FeatureItem = {
   title: string;
   description: string;

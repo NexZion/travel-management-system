@@ -1,5 +1,5 @@
-import Image from "next/image";
 import SectionHead from "@/components/ui/SectionHead";
+import TravelImagePlaceholder from "@/components/ui/TravelImagePlaceholder";
 import { DESTINATIONS, EXPERIENCES } from "@/lib/constants";
 
 export function Destinations() {
@@ -9,7 +9,11 @@ export function Destinations() {
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {DESTINATIONS.map((d) => (
           <article key={d.title} className="card p-3 shadow-sm">
-            <Image src={d.img} alt={d.title} width={300} height={200} className="h-36 w-full rounded-xl object-cover" />
+            <TravelImagePlaceholder
+              kind={d.visual}
+              label={d.title}
+              className="h-36 w-full rounded-xl"
+            />
             <h3 className="mt-3 px-1 text-sm font-semibold">{d.title}</h3>
             <p className="mt-1 px-1 pb-2 text-xs text-muted">{d.text}</p>
           </article>
@@ -26,7 +30,11 @@ export function Experiences() {
       <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">
         {EXPERIENCES.map((e) => (
           <article key={e.title} className="card p-3 shadow-sm">
-            <Image src={e.img} alt={e.title} width={260} height={180} className="h-32 w-full rounded-xl object-cover" />
+            <TravelImagePlaceholder
+              kind={e.visual}
+              label={e.title}
+              className="h-32 w-full rounded-xl"
+            />
             <h3 className="mt-3 px-1 pb-1 text-sm font-semibold">{e.title}</h3>
           </article>
         ))}
