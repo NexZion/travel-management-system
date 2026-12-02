@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-background: #effcfe;
+  --color-background: #f0fdff;
   --color-foreground: #172b43;
   --color-primary: #0ea5e9;
   --color-primary-dark: #0284c7;
@@ -14,12 +14,20 @@
 
 :root {
   color-scheme: light;
-  --page-bg: #effcfe;
+  --page-bg: #f0fdff;
   --card-bg: #ffffff;
   --heading: #172b43;
   --body-text: #526579;
   --primary: #0ea5e9;
   --border: #e1edf2;
+  --content-max: 80rem;
+  --page-gutter: 3rem;
+  --section-space: 4rem;
+  --section-title-size: clamp(25px, 3vw, 36px);
+  --section-title-leading: 1.2;
+  --section-title-tracking: -0.045em;
+  --section-description-size: 14px;
+  --section-description-leading: 1.8;
 }
 
 * {
@@ -67,13 +75,13 @@ button {
 
 .container-x,
 .container-xplore {
-  width: min(100% - 48px, 1280px);
+  width: min(calc(100% - var(--page-gutter)), var(--content-max));
   margin-inline: auto;
 }
 
 .section,
 .section-space {
-  padding-block: 64px;
+  padding-block: var(--section-space);
 }
 
 .eyebrow {
@@ -89,18 +97,18 @@ button {
 .section-title {
   margin: 0;
   color: var(--heading);
-  font-size: clamp(25px, 3vw, 36px);
+  font-size: var(--section-title-size);
   font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.045em;
+  line-height: var(--section-title-leading);
+  letter-spacing: var(--section-title-tracking);
 }
 
 .section-description {
   max-width: 680px;
   margin-top: 12px;
   color: var(--body-text);
-  font-size: 14px;
-  line-height: 1.8;
+  font-size: var(--section-description-size);
+  line-height: var(--section-description-leading);
 }
 
 .card,
@@ -153,18 +161,10 @@ button {
 }
 
 @media (max-width: 640px) {
-  .container-x,
-  .container-xplore {
-    width: min(100% - 28px, 1280px);
-  }
-
-  .section,
-  .section-space {
-    padding-block: 44px;
-  }
-
-  .section-description {
-    font-size: 13px;
+  :root {
+    --page-gutter: 28px;
+    --section-space: 44px;
+    --section-description-size: 13px;
   }
 }
 

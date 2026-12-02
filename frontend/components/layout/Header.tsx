@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { Menu, X } from "lucide-react";
 import Button from "@/components/ui/Button";
+import XploreBrand from "@/components/ui/XploreBrand";
 import { NAV_LINKS } from "@/lib/constants";
 
 export default function Header() {
@@ -29,8 +29,8 @@ export default function Header() {
     <header className="sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur">
       <div className="container-x">
         <div className="flex h-16 items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 text-lg font-bold">
-            <Image src="/logo.svg" alt="" width={28} height={28} /> Xplore
+          <Link href="/" aria-label="Xplore home">
+            <XploreBrand />
           </Link>
           <nav aria-label="Main" className="hidden gap-6 text-xs font-medium text-muted md:flex">
             {NAV_LINKS.map((l) => <Link key={l.label} href={l.href} className="hover:text-ink">{l.label}</Link>)}

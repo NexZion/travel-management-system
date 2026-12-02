@@ -1,6 +1,6 @@
 
 import Link from "next/link";
-import { FiCompass } from "react-icons/fi";
+import XploreBrand from "@/components/ui/XploreBrand";
 
 type AuthBrandHeaderProps = {
   title?: string;
@@ -16,15 +16,9 @@ export default function AuthBrandHeader({
       <Link
         href="/"
         aria-label="Xplore home"
-        className="inline-flex items-center gap-2.5"
+        className="inline-flex"
       >
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500 text-white">
-          <FiCompass size={23} aria-hidden="true" />
-        </span>
-
-        <span className="text-2xl font-bold tracking-tight text-slate-900">
-          Xplore
-        </span>
+        <XploreBrand />
       </Link>
 
       <div className="space-y-2">

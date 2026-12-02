@@ -45,7 +45,7 @@ export default function TripsListing() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-[1440px] px-4 py-8 text-slate-800 sm:px-6 lg:px-8 lg:py-12">
+    <main className="container-x py-8 text-slate-800 lg:py-12">
       <section aria-labelledby="trips-title">
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div>

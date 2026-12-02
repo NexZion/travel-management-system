@@ -8,11 +8,11 @@ import TravelCompanion from "@/components/dashboard/TravelCompanion";
 
 export default function DashboardPage() {
   return (
-    <div className="min-h-screen bg-[#F0F8FF] text-slate-800">
+    <div className="min-h-screen bg-bg text-slate-800">
       <UserHeader />
 
       {/* Main Content Area */}
-      <main className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <main className="container-x py-8 space-y-8">
         <WelcomeStats />
 
         <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">

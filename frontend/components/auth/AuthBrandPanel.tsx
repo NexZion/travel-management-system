@@ -2,6 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { FiCompass } from "react-icons/fi";
+import XploreBrand from "@/components/ui/XploreBrand";
 
 type AuthBrandPanelProps = {
   title?: string;
@@ -33,15 +34,9 @@ export default function AuthBrandPanel({
         <Link
           href="/"
           aria-label="Xplore home"
-          className="inline-flex w-fit items-center gap-3 text-white"
+          className="inline-flex w-fit"
         >
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/20 backdrop-blur-sm">
-            <FiCompass size={25} aria-hidden="true" />
-          </span>
-
-          <span className="text-2xl font-bold tracking-tight">
-            Xplore
-          </span>
+          <XploreBrand inverse />
         </Link>
 
         <div className="max-w-lg rounded-2xl border border-white/30 bg-white/15 p-6 text-white shadow-lg backdrop-blur-md xl:p-8">

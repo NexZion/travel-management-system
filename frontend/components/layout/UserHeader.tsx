@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bell, LogOut } from "lucide-react";
+import XploreBrand from "@/components/ui/XploreBrand";
 
 export default function UserHeader() {
   // Current active URL path (e.g. "/dashboard" or "/trips")
@@ -19,17 +20,12 @@ export default function UserHeader() {
 
   return (
     <header className="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-sky-100 shadow-xs">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
+      <div className="container-x">
+        <div className="flex items-center justify-between h-16">
           
           {/* Logo */}
-          <Link href="/dashboard" className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-sky-500 flex items-center justify-center text-white font-bold text-xl shadow-sm">
-              X
-            </div>
-            <span className="text-2xl font-bold tracking-tight text-slate-800">
-              Xplore
-            </span>
+          <Link href="/dashboard" aria-label="Xplore dashboard">
+            <XploreBrand />
           </Link>
 
           {/* Dynamic Navigation Links */}
