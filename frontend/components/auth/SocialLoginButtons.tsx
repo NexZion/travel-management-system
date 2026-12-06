@@ -1,7 +1,6 @@
 
 "use client";
 
-import { FiChrome } from "react-icons/fi";
 import { FaApple, FaGoogle } from "react-icons/fa";
 
 type SocialLoginButtonsProps = {
@@ -16,25 +15,25 @@ export default function SocialLoginButtons({
   disabled = false,
 }: SocialLoginButtonsProps) {
   return (
-    <div className="w-full space-y-3">
+    <div className="grid w-full grid-cols-2 gap-3">
       <button
         type="button"
         onClick={onGoogleClick}
         disabled={disabled}
-        className="flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex min-h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-slate-100 bg-white px-4 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
       >
-        <FaGoogle size={17} aria-hidden="true" />
-        <span>Continue with Google</span>
+        <FaGoogle size={16} aria-hidden="true" />
+        <span>Google</span>
       </button>
 
       <button
         type="button"
         onClick={onAppleClick}
         disabled={disabled}
-        className="flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex min-h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-slate-100 bg-white px-4 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
       >
-        <FaApple size={19} aria-hidden="true" />
-        <span>Continue with Apple</span>
+        <FaApple size={18} aria-hidden="true" />
+        <span>Apple</span>
       </button>
     </div>
   );
