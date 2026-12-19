@@ -32,9 +32,9 @@ export default function AuthOptionsRow({
 
       <Link
         href="/forgot-password"
-        className="text-sm font-medium text-sky-600 transition-colors hover:text-sky-700"
+        className="text-xs font-medium text-sky-500 transition-colors hover:text-sky-600"
       >
-        Forgot password?
+        Forgot Password?
       </Link>
     </div>
   );
