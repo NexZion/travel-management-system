@@ -43,6 +43,7 @@ export declare class VendorPackagesController {
         vendorId: string;
         packageTypeId: string;
         basePrice: number;
+        listingId: string | null;
     }) | null>;
     findByVendor(vendorId: string): Promise<({
         packageType: {
@@ -83,6 +84,7 @@ export declare class VendorPackagesController {
         vendorId: string;
         packageTypeId: string;
         basePrice: number;
+        listingId: string | null;
     })[]>;
     findMyPackages(req: any): Promise<({
         packageType: {
@@ -123,6 +125,7 @@ export declare class VendorPackagesController {
         vendorId: string;
         packageTypeId: string;
         basePrice: number;
+        listingId: string | null;
     })[]>;
     findOne(id: string): Promise<{
         vendor: {
@@ -204,6 +207,7 @@ export declare class VendorPackagesController {
         vendorId: string;
         packageTypeId: string;
         basePrice: number;
+        listingId: string | null;
     }>;
     update(id: string, dto: UpdateVendorPackageDto, req: any): Promise<{
         id: string;
@@ -215,6 +219,7 @@ export declare class VendorPackagesController {
         vendorId: string;
         packageTypeId: string;
         basePrice: number;
+        listingId: string | null;
     }>;
     remove(id: string, req: any): Promise<{
         id: string;
@@ -226,5 +231,6 @@ export declare class VendorPackagesController {
         vendorId: string;
         packageTypeId: string;
         basePrice: number;
+        listingId: string | null;
     }>;
 }

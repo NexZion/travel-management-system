@@ -11,10 +11,10 @@ export declare class DestinationsController {
         name: string;
         createdAt: Date;
         description: string | null;
-        district: string;
-        province: string;
+        updatedAt: Date;
         slug: string;
         coverImage: string | null;
+        districtId: string;
         latitude: number;
         longitude: number;
         isActive: boolean;
@@ -23,6 +23,12 @@ export declare class DestinationsController {
         rating: number | null;
         reviewCount: number | null;
         source: string;
+        translations: import("@prisma/client/runtime/client").JsonValue | null;
+        averageVisitDurationMinutes: number;
+        entryFee: import("@prisma/client-runtime-utils").Decimal | null;
+        openingHours: import("@prisma/client/runtime/client").JsonValue | null;
+        bestSeason: import("@prisma/client/runtime/client").JsonValue | null;
+        popularityScore: number;
     }[]>;
     search(filters: GetDestinationsDto): Promise<any>;
     findOne(id: string): Promise<{
@@ -30,10 +36,10 @@ export declare class DestinationsController {
         name: string;
         createdAt: Date;
         description: string | null;
-        district: string;
-        province: string;
+        updatedAt: Date;
         slug: string;
         coverImage: string | null;
+        districtId: string;
         latitude: number;
         longitude: number;
         isActive: boolean;
@@ -42,5 +48,11 @@ export declare class DestinationsController {
         rating: number | null;
         reviewCount: number | null;
         source: string;
+        translations: import("@prisma/client/runtime/client").JsonValue | null;
+        averageVisitDurationMinutes: number;
+        entryFee: import("@prisma/client-runtime-utils").Decimal | null;
+        openingHours: import("@prisma/client/runtime/client").JsonValue | null;
+        bestSeason: import("@prisma/client/runtime/client").JsonValue | null;
+        popularityScore: number;
     }>;
 }
