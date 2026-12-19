@@ -20,6 +20,7 @@ export class TripsService {
     return this.prisma.trip.create({
       data: {
         title: dto.title,
+        slug: this.generateTripSlug(dto.title),
         description: dto.description,
         userId: user.sub,
         travelStyleId: dto.travelStyleId,
@@ -172,6 +173,7 @@ export class TripsService {
       data: {
         userId: trip.userId,
         title: trip.title + ' (Copy)',
+        slug: this.generateTripSlug(`${trip.title} Copy`),
         description: trip.description,
         status: 'DRAFT',
         travelStyleId: trip.travelStyleId,
@@ -203,6 +205,17 @@ export class TripsService {
     };
   }
 
+  private generateTripSlug(title: string): string {
+    const base = title
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, 170) || 'trip';
+
+    return `${base}-${randomBytes(8).toString('hex')}`;
+  }
   async generateShareLink(
     tripId: string,
     userId: string,
