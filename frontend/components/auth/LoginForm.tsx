@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { FiMail } from "react-icons/fi";
+import { ArrowRight } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import AuthFeedback from "@/components/auth/AuthFeedback";
@@ -66,58 +66,93 @@ export default function LoginForm() {
   }
 
   return (
-    <form noValidate onSubmit={handleSubmit} className="w-full space-y-5">
-      <Input
-        label="Email address"
-        name="email"
-        inputMode="email"
-        type="email"
-        autoComplete="email"
-        placeholder="Enter your email address"
-        leftIcon={<FiMail size={18} />}
-        value={email}
-        error={errors.email}
-        onChange={(event) => {
-          setEmail(event.target.value);
-          clearFieldError("email");
-        }}
-        required
-      />
+    <form noValidate onSubmit={handleSubmit} className="w-full">
+      <div className="space-y-6">
+        <Input
+          label=""
+          name="email"
+          aria-label="Email Address"
+          inputMode="email"
+          type="email"
+          autoComplete="email"
+          placeholder="Email Address"
+          containerStyle={{
+            minHeight: 62,
+            borderRadius: 16,
+            borderColor: "#D7E9F2",
+            paddingInline: 24,
+          }}
+          value={email}
+          error={errors.email}
+          onChange={(event) => {
+            setEmail(event.target.value);
+            clearFieldError("email");
+          }}
+          required
+        />
 
-      <PasswordInput
-        name="password"
-        placeholder="Enter your password"
-        autoComplete="current-password"
-        value={password}
-        error={errors.password}
-        onChange={(value) => {
-          setPassword(value);
-          clearFieldError("password");
-        }}
-        required
-      />
+        <PasswordInput
+          name="password"
+          label=""
+          ariaLabel="Password"
+          showLabel={false}
+          showLockIcon={false}
+          visibilityIconWhenHidden="eye-off"
+          visibilityIconSize={16}
+          controlStyle={{
+            minHeight: 62,
+            borderRadius: 16,
+            borderColor: "#D7E9F2",
+            paddingInline: 24,
+          }}
+          placeholder="Password"
+          autoComplete="current-password"
+          value={password}
+          error={errors.password}
+          onChange={(value) => {
+            setPassword(value);
+            clearFieldError("password");
+          }}
+          required
+        />
+      </div>
 
-      <AuthOptionsRow
-        rememberMe={rememberMe}
-        onRememberMeChange={setRememberMe}
-      />
+      <div className="mt-6">
+        <AuthOptionsRow
+          rememberMe={rememberMe}
+          onRememberMeChange={setRememberMe}
+        />
+      </div>
 
-      {feedback && <AuthFeedback {...feedback} />}
+      {feedback && (
+        <div className="mt-5">
+          <AuthFeedback {...feedback} />
+        </div>
+      )}
 
-      <Button type="submit" fullWidth size="lg">
-        Sign In
+      <Button
+        type="submit"
+        fullWidth
+        size="lg"
+        className="mt-8"
+        style={{ minHeight: 64, borderRadius: 16 }}
+      >
+        Continue to Xplore
+        <ArrowRight size={16} aria-hidden="true" />
       </Button>
 
-      <div className="flex items-center gap-3">
+      <div className="mt-10 flex items-center gap-3">
         <div className="h-px flex-1 bg-slate-200" />
         <span className="text-xs text-slate-400">OR CONTINUE WITH</span>
         <div className="h-px flex-1 bg-slate-200" />
       </div>
 
-      <SocialLoginButtons
-        onGoogleClick={() => showProviderNotice("Google")}
-        onAppleClick={() => showProviderNotice("Apple")}
-      />
+      <div className="mt-8">
+        <SocialLoginButtons
+          onGoogleClick={() => showProviderNotice("Google")}
+          onAppleClick={() => showProviderNotice("Apple")}
+        />
+      </div>
     </form>
   );
 }

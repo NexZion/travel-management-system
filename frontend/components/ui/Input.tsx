@@ -1,16 +1,18 @@
 
-import type { InputHTMLAttributes } from "react";
+import type { CSSProperties, InputHTMLAttributes } from "react";
 
 type InputProps = InputHTMLAttributes<HTMLInputElement> & {
   label?: string;
   error?: string;
   leftIcon?: React.ReactNode;
+  containerStyle?: CSSProperties;
 };
 
 export default function Input({
   label,
   error,
   leftIcon,
+  containerStyle,
   id,
   className = "",
   ...props
@@ -35,6 +37,7 @@ export default function Input({
           "focus-within:ring-2 focus-within:ring-sky-100",
           error ? "border-red-400" : "border-slate-200",
         ].join(" ")}
+        style={containerStyle}
       >
         {leftIcon && (
           <span className="shrink-0 text-slate-400">{leftIcon}</span>
