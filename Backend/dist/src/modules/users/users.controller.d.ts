@@ -46,8 +46,8 @@ export declare class UsersController {
                 };
             } & {
                 id: string;
-                userId: string;
                 createdAt: Date;
+                userId: string;
                 roleId: string;
             })[];
         } & {

@@ -6,8 +6,8 @@ export declare class TravelerProfilesService {
     getMyProfile(userId: string): Promise<{
         id: string;
         phone: string | null;
-        userId: string;
         createdAt: Date;
+        userId: string;
         updatedAt: Date;
         bio: string | null;
         homeCity: string | null;
@@ -22,8 +22,8 @@ export declare class TravelerProfilesService {
     updateMyProfile(userId: string, dto: UpdateTravelerProfileDto): Promise<{
         id: string;
         phone: string | null;
-        userId: string;
         createdAt: Date;
+        userId: string;
         updatedAt: Date;
         bio: string | null;
         homeCity: string | null;
@@ -38,8 +38,8 @@ export declare class TravelerProfilesService {
     completeOnboarding(userId: string): Promise<{
         id: string;
         phone: string | null;
-        userId: string;
         createdAt: Date;
+        userId: string;
         updatedAt: Date;
         bio: string | null;
         homeCity: string | null;

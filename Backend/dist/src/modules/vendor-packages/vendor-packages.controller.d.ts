@@ -42,7 +42,7 @@ export declare class VendorPackagesController {
         isActive: boolean;
         vendorId: string;
         packageTypeId: string;
-        basePrice: number;
+        basePrice: import("@prisma/client-runtime-utils").Decimal;
         listingId: string | null;
     }) | null>;
     findByVendor(vendorId: string): Promise<({
@@ -83,7 +83,7 @@ export declare class VendorPackagesController {
         isActive: boolean;
         vendorId: string;
         packageTypeId: string;
-        basePrice: number;
+        basePrice: import("@prisma/client-runtime-utils").Decimal;
         listingId: string | null;
     })[]>;
     findMyPackages(req: any): Promise<({
@@ -124,7 +124,7 @@ export declare class VendorPackagesController {
         isActive: boolean;
         vendorId: string;
         packageTypeId: string;
-        basePrice: number;
+        basePrice: import("@prisma/client-runtime-utils").Decimal;
         listingId: string | null;
     })[]>;
     findOne(id: string): Promise<{
@@ -132,8 +132,8 @@ export declare class VendorPackagesController {
             id: string;
             status: import("@prisma/client").$Enums.VendorStatus;
             name: string;
-            userId: string;
             createdAt: Date;
+            userId: string;
             description: string | null;
             updatedAt: Date;
             isActive: boolean;
@@ -206,7 +206,7 @@ export declare class VendorPackagesController {
         isActive: boolean;
         vendorId: string;
         packageTypeId: string;
-        basePrice: number;
+        basePrice: import("@prisma/client-runtime-utils").Decimal;
         listingId: string | null;
     }>;
     update(id: string, dto: UpdateVendorPackageDto, req: any): Promise<{
@@ -218,7 +218,7 @@ export declare class VendorPackagesController {
         isActive: boolean;
         vendorId: string;
         packageTypeId: string;
-        basePrice: number;
+        basePrice: import("@prisma/client-runtime-utils").Decimal;
         listingId: string | null;
     }>;
     remove(id: string, req: any): Promise<{
@@ -230,7 +230,7 @@ export declare class VendorPackagesController {
         isActive: boolean;
         vendorId: string;
         packageTypeId: string;
-        basePrice: number;
+        basePrice: import("@prisma/client-runtime-utils").Decimal;
         listingId: string | null;
     }>;
 }

@@ -11,10 +11,10 @@ export declare class AuditService {
     }): Promise<{
         id: string;
         action: string;
-        userId: string | null;
         ipAddress: string | null;
         userAgent: string | null;
         metadata: import("@prisma/client/runtime/client").JsonValue | null;
         createdAt: Date;
+        userId: string | null;
     }>;
 }

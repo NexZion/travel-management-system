@@ -10,8 +10,8 @@ export declare class TripsService {
     create(dto: CreateTripDto, user: any): Promise<{
         id: string;
         status: import("@prisma/client").$Enums.TripStatus;
-        userId: string;
         createdAt: Date;
+        userId: string;
         description: string | null;
         updatedAt: Date;
         isPublic: boolean;
@@ -95,8 +95,8 @@ export declare class TripsService {
     } & {
         id: string;
         status: import("@prisma/client").$Enums.TripStatus;
-        userId: string;
         createdAt: Date;
+        userId: string;
         description: string | null;
         updatedAt: Date;
         isPublic: boolean;
@@ -121,8 +121,8 @@ export declare class TripsService {
     updateTrip(tripId: string, dto: UpdateTripDto, userId: string): Promise<{
         id: string;
         status: import("@prisma/client").$Enums.TripStatus;
-        userId: string;
         createdAt: Date;
+        userId: string;
         description: string | null;
         updatedAt: Date;
         isPublic: boolean;

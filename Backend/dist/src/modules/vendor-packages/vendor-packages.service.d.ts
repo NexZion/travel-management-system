@@ -42,7 +42,7 @@ export declare class VendorPackagesService {
         isActive: boolean;
         vendorId: string;
         packageTypeId: string;
-        basePrice: number;
+        basePrice: import("@prisma/client-runtime-utils").Decimal;
         listingId: string | null;
     }) | null>;
     findOne(id: string): Promise<{
@@ -50,8 +50,8 @@ export declare class VendorPackagesService {
             id: string;
             status: import("@prisma/client").$Enums.VendorStatus;
             name: string;
-            userId: string;
             createdAt: Date;
+            userId: string;
             description: string | null;
             updatedAt: Date;
             isActive: boolean;
@@ -124,7 +124,7 @@ export declare class VendorPackagesService {
         isActive: boolean;
         vendorId: string;
         packageTypeId: string;
-        basePrice: number;
+        basePrice: import("@prisma/client-runtime-utils").Decimal;
         listingId: string | null;
     }>;
     findByVendor(userId: string): Promise<({
@@ -165,7 +165,7 @@ export declare class VendorPackagesService {
         isActive: boolean;
         vendorId: string;
         packageTypeId: string;
-        basePrice: number;
+        basePrice: import("@prisma/client-runtime-utils").Decimal;
         listingId: string | null;
     })[]>;
     update(id: string, userId: string, dto: UpdateVendorPackageDto): Promise<{
@@ -177,7 +177,7 @@ export declare class VendorPackagesService {
         isActive: boolean;
         vendorId: string;
         packageTypeId: string;
-        basePrice: number;
+        basePrice: import("@prisma/client-runtime-utils").Decimal;
         listingId: string | null;
     }>;
     remove(id: string, userId: string): Promise<{
@@ -189,7 +189,7 @@ export declare class VendorPackagesService {
         isActive: boolean;
         vendorId: string;
         packageTypeId: string;
-        basePrice: number;
+        basePrice: import("@prisma/client-runtime-utils").Decimal;
         listingId: string | null;
     }>;
 }

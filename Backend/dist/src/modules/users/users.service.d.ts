@@ -46,8 +46,8 @@ export declare class UsersService {
                 };
             } & {
                 id: string;
-                userId: string;
                 createdAt: Date;
+                userId: string;
                 roleId: string;
             })[];
         } & {

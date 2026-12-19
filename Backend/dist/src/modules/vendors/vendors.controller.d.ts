@@ -15,8 +15,8 @@ export declare class VendorsController {
         id: string;
         status: import("@prisma/client").$Enums.VendorStatus;
         name: string;
-        userId: string;
         createdAt: Date;
+        userId: string;
         description: string | null;
         updatedAt: Date;
         isActive: boolean;
@@ -61,8 +61,8 @@ export declare class VendorsController {
         id: string;
         status: import("@prisma/client").$Enums.VendorStatus;
         name: string;
-        userId: string;
         createdAt: Date;
+        userId: string;
         description: string | null;
         updatedAt: Date;
         isActive: boolean;
@@ -108,8 +108,8 @@ export declare class VendorsController {
             id: string;
             status: import("@prisma/client").$Enums.VendorStatus;
             name: string;
-            userId: string;
             createdAt: Date;
+            userId: string;
             description: string | null;
             updatedAt: Date;
             isActive: boolean;
@@ -186,8 +186,8 @@ export declare class VendorsController {
         id: string;
         status: import("@prisma/client").$Enums.VendorStatus;
         name: string;
-        userId: string;
         createdAt: Date;
+        userId: string;
         description: string | null;
         updatedAt: Date;
         isActive: boolean;
@@ -231,8 +231,8 @@ export declare class VendorsController {
         id: string;
         status: import("@prisma/client").$Enums.VendorStatus;
         name: string;
-        userId: string;
         createdAt: Date;
+        userId: string;
         description: string | null;
         updatedAt: Date;
         isActive: boolean;
@@ -286,6 +286,7 @@ export declare class VendorsController {
         updatedAt: Date;
         type: import("@prisma/client").$Enums.VendorMediaType;
         isActive: boolean;
+        mediaAssetId: string | null;
         fileName: string | null;
         vendorId: string;
     }>;
@@ -296,17 +297,24 @@ export declare class VendorsController {
         updatedAt: Date;
         type: import("@prisma/client").$Enums.VendorMediaType;
         isActive: boolean;
+        mediaAssetId: string | null;
         fileName: string | null;
         vendorId: string;
     }>;
     createReview(id: string, user: any, dto: CreateReviewDto): Promise<{
         id: string;
-        userId: string;
         createdAt: Date;
+        userId: string;
         updatedAt: Date;
+        title: string | null;
+        tripId: string | null;
         rating: number;
         comment: string | null;
         vendorId: string;
+        moderationStatus: string;
+        moderationReason: string | null;
+        moderatedAt: Date | null;
+        bookingId: string | null;
     }>;
     getReviews(id: string): Promise<({
         user: {
@@ -316,11 +324,17 @@ export declare class VendorsController {
         };
     } & {
         id: string;
-        userId: string;
         createdAt: Date;
+        userId: string;
         updatedAt: Date;
+        title: string | null;
+        tripId: string | null;
         rating: number;
         comment: string | null;
         vendorId: string;
+        moderationStatus: string;
+        moderationReason: string | null;
+        moderatedAt: Date | null;
+        bookingId: string | null;
     })[]>;
 }
