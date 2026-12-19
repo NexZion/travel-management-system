@@ -21,6 +21,8 @@ enum TripStatus {
   DRAFT
   PLANNED
   ACTIVE
+  PUBLISHED
+  ONGOING
   COMPLETED
   CANCELLED
 }
@@ -106,13 +108,33 @@ model User {
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 
-  refreshTokens     RefreshToken[]
-  bookings          Booking[]
-  roles             UserRole[]
-  vendors           Vendor[]
-  emailVerification EmailVerification[]
-  trips             Trip[]
-  reviews           VendorReview[]
+  travelerProfile TravelerProfile?
+
+  refreshTokens           RefreshToken[]
+  bookings                Booking[]
+  roles                   UserRole[]
+  vendors                 Vendor[]
+  emailVerification       EmailVerification[]
+  trips                   Trip[]
+  reviews                 VendorReview[]
+  aiSuggestions           AISuggestion[]
+  bookingStatusChanges    BookingStatusHistory[]
+  paymentMethods          PaymentMethod[]
+  resolvedReviewReports   ReviewReport[]               @relation("ReviewReportResolver")
+  submittedReviewReports  ReviewReport[]               @relation("ReviewReportReporter")
+  tripParticipations      TripParticipant[]
+  sentTripInvitations     TripInvitation[]
+  marketplaceRequirements MarketplaceRequirement[]
+  createdNotifications    Notification[]               @relation("NotificationCreator")
+  notificationRecipients  NotificationRecipient[]
+  uploadedMediaAssets     MediaAsset[]                 @relation("MediaAssetUploader")
+  mediaAssociations       MediaAssociation[]           @relation("MediaAssociationUser")
+  auditLogs               AuditLog[]                   @relation("AuditLogActor")
+  vendorStatusChanges     VendorStatusHistory[]        @relation("VendorStatusChangedBy")
+  userStatusChanges       UserStatusHistory[]          @relation("UserStatusHistoryTarget")
+  userStatusChangesMade   UserStatusHistory[]          @relation("UserStatusHistoryActor")
+  reviewModerationActions ReviewModerationHistory[]    @relation("ReviewModerationActor")
+  destinationInteractions UserDestinationInteraction[]
 }
 
 model Trip {
@@ -132,48 +154,102 @@ model Trip {
   shareToken    String?     @unique
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
+  slug          String      @unique @db.VarChar(190)
+  tripType      String      @default("SOLO") @db.VarChar(20)
+  budgetTotal   Decimal?    @db.Decimal(12, 2)
+  currency      String      @default("LKR") @db.Char(3)
+  coverImage    String?     @db.VarChar(255)
+  notes         String?
+  deletedAt     DateTime?
 
-  bookings         Booking[]
-  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  tripDestinations TripDestination[]
-  vibe             Vibe              @relation(fields: [vibeId], references: [id], onDelete: Restrict)
-  travelStyle      TravelStyle       @relation(fields: [travelStyleId], references: [id], onDelete: Restrict)
+  days                    TripDay[]
+  tripPlaces              TripPlace[]
+  accommodations          TripAccommodation[]
+  transports              TripTransport[]
+  meals                   TripMeal[]
+  activities              TripActivity[]
+  itineraryItems          ItineraryItem[]
+  budgets                 TripBudget[]
+  routePlans              RoutePlan[]
+  aiSuggestions           AISuggestion[]
+  warnings                PlanWarning[]
+  shares                  TripShare[]
+  clonedFromTripId        String?
+  clonedFromTrip          Trip?                    @relation("TripClones", fields: [clonedFromTripId], references: [id], onDelete: SetNull)
+  clonedTrips             Trip[]                   @relation("TripClones")
+  bookings                Booking[]
+  reviews                 VendorReview[]           @relation("VendorReviewTrip")
+  participants            TripParticipant[]
+  invitations             TripInvitation[]
+  marketplaceRequirements MarketplaceRequirement[]
+  mediaAssociations       MediaAssociation[]       @relation("MediaAssociationTrip")
+  user                    User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tripDestinations        TripDestination[]
+  vibe                    Vibe                     @relation(fields: [vibeId], references: [id], onDelete: Restrict)
+  travelStyle             TravelStyle              @relation(fields: [travelStyleId], references: [id], onDelete: Restrict)
 
+  @@unique([id, userId])
   @@index([userId])
   @@index([travelStyleId])
   @@index([vibeId])
+  @@index([clonedFromTripId])
 }
 
 model Destination {
-  id          String   @id @default(uuid())
-  name        String
-  slug        String   @unique
-  district    String
-  province    String
+  id   String @id @default(uuid())
+  name String
+  slug String @unique
+
+  districtId String
+  district   District @relation(fields: [districtId], references: [id], onDelete: Restrict)
+
   description String?
   coverImage  String?
-  latitude    Float
-  longitude   Float
-  isActive    Boolean  @default(true)
-  placeId     String?  @unique // Google Places ID
+
+  latitude  Float
+  longitude Float
+
+  isActive Boolean @default(true)
+
+  placeId     String? @unique
   address     String?
   rating      Float?
   reviewCount Int?
-  source      String   @default("manual") // google_places | manual
-  createdAt   DateTime @default(now())
+  source      String  @default("manual")
 
-  categories       DestinationCategoryMapping[]
-  tripDestinations TripDestination[]
-  images           DestinationImage[]
-  tags             DestinationTag[]
+  translations                Json?
+  averageVisitDurationMinutes Int      @default(60)
+  entryFee                    Decimal? @db.Decimal(12, 2)
+  openingHours                Json?
+  bestSeason                  Json?
+  popularityScore             Int      @default(0)
 
-  @@index([district])
-  @@index([province])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tripPlaces         TripPlace[]
+  tripAccommodations TripAccommodation[]
+  tripDaysStarting   TripDay[]                    @relation("TripDayStartPlace")
+  tripDaysEnding     TripDay[]                    @relation("TripDayEndPlace")
+  userInteractions   UserDestinationInteraction[]
+  categories         DestinationCategoryMapping[]
+  tripDestinations   TripDestination[]
+  images             DestinationImage[]
+  tags               DestinationTag[]
+  transportsFrom     TripTransport[]              @relation("TransportFromPlace")
+  transportsTo       TripTransport[]              @relation("TransportToPlace")
+  tripMeals          TripMeal[]
+  tripActivities     TripActivity[]
+  placeInfoSnapshots PlaceInfoSnapshot[]
+
+  @@index([districtId])
+  @@index([popularityScore])
 }
 
 model DestinationImage {
   id            String  @id @default(uuid())
   destinationId String
+  mediaAssetId  String? @unique
   url           String
   width         Int?
   height        Int?
@@ -181,6 +257,7 @@ model DestinationImage {
   source        String  @default("google")
 
   destination Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  mediaAsset  MediaAsset? @relation(fields: [mediaAssetId], references: [id], onDelete: SetNull)
 
   createdAt DateTime @default(now())
 
@@ -212,6 +289,9 @@ model UserDestinationInteraction {
 
   createdAt DateTime @default(now())
 
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  destination Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+
   @@index([userId])
   @@index([destinationId])
 }
@@ -229,7 +309,9 @@ model TripDestination {
 
   trip        Trip        @relation(fields: [tripId], references: [id], onDelete: Cascade)
   destination Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  tripPlace   TripPlace?
 
+  @@unique([id, tripId, destinationId])
   @@index([tripId])
   @@index([destinationId])
 }
@@ -243,7 +325,6 @@ model DestinationCategoryMapping {
   category    DestinationCategory @relation(fields: [categoryId], references: [id])
 
   @@unique([destinationId, categoryId])
-  @@index([destinationId])
   @@index([categoryId])
 }
 
@@ -253,10 +334,215 @@ model Booking {
   userId String
   tripId String
 
+  vendorListingId String?
+
+  status String @default("PENDING") @db.VarChar(20)
+
+  guestCount Int @default(1) @db.SmallInt
+
+  specialRequests String?
+
+  quotedAmount Decimal? @db.Decimal(12, 2)
+  currency     String   @default("LKR") @db.Char(3)
+
+  cancellationReason String?
+  rejectionReason    String?
+
+  confirmedAt DateTime?
+  rejectedAt  DateTime?
+  cancelledAt DateTime?
+  completedAt DateTime?
+  expiresAt   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
 
-  createdAt DateTime @default(now())
+  vendorListing VendorListing? @relation(fields: [vendorListingId], references: [id], onDelete: SetNull)
+
+  accommodations TripAccommodation[]
+  transports     TripTransport[]
+  meals          TripMeal[]
+  activities     TripActivity[]
+
+  statusHistory     BookingStatusHistory[]
+  payments          Payment[]
+  reviews           VendorReview[]         @relation("VendorReviewBooking")
+  marketplaceOffer  MarketplaceOffer?
+  mediaAssociations MediaAssociation[]     @relation("MediaAssociationBooking")
+
+  @@unique([id, userId, currency])
+  @@unique([id, tripId])
+  @@index([userId, status])
+  @@index([tripId])
+  @@index([vendorListingId, status])
+  @@index([status, createdAt])
+}
+
+model MediaAsset {
+  id             String    @id @default(uuid())
+  uploadedById   String?
+  storageKey     String    @unique @db.VarChar(512)
+  originalName   String    @db.VarChar(255)
+  mimeType       String    @db.VarChar(127)
+  sizeBytes      BigInt
+  checksumSha256 String?   @db.Char(64)
+  fileKind       String    @db.VarChar(20)
+  category       String?   @db.VarChar(40)
+  visibility     String    @default("PRIVATE") @db.VarChar(20)
+  status         String    @default("ACTIVE") @db.VarChar(20)
+  width          Int?
+  height         Int?
+  metadata       Json?
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  uploadedBy       User?              @relation("MediaAssetUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  associations     MediaAssociation[]
+  vendorMedia      VendorMedia?
+  destinationImage DestinationImage?
+
+  @@index([uploadedById, createdAt])
+  @@index([fileKind, category])
+  @@index([status, createdAt])
+}
+
+model MediaAssociation {
+  id              String   @id @default(uuid())
+  mediaAssetId    String
+  userId          String?
+  tripId          String?
+  vendorListingId String?
+  bookingId       String?
+  reviewId        String?
+  createdAt       DateTime @default(now())
+
+  mediaAsset    MediaAsset     @relation(fields: [mediaAssetId], references: [id], onDelete: Cascade)
+  user          User?          @relation("MediaAssociationUser", fields: [userId], references: [id], onDelete: Cascade)
+  trip          Trip?          @relation("MediaAssociationTrip", fields: [tripId], references: [id], onDelete: Cascade)
+  vendorListing VendorListing? @relation("MediaAssociationVendorListing", fields: [vendorListingId], references: [id], onDelete: Cascade)
+  booking       Booking?       @relation("MediaAssociationBooking", fields: [bookingId], references: [id], onDelete: Cascade)
+  review        VendorReview?  @relation("MediaAssociationReview", fields: [reviewId], references: [id], onDelete: Cascade)
+
+  @@unique([mediaAssetId, userId])
+  @@unique([mediaAssetId, tripId])
+  @@unique([mediaAssetId, vendorListingId])
+  @@unique([mediaAssetId, bookingId])
+  @@unique([mediaAssetId, reviewId])
+  @@index([userId])
+  @@index([tripId])
+  @@index([vendorListingId])
+  @@index([bookingId])
+  @@index([reviewId])
+}
+
+model BookingStatusHistory {
+  id String @id @default(uuid())
+
+  bookingId String
+
+  fromStatus String? @db.VarChar(20)
+  toStatus   String  @db.VarChar(20)
+
+  changedById String?
+
+  note      String?  @db.VarChar(500)
+  changedAt DateTime @default(now())
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  changedBy User? @relation(fields: [changedById], references: [id], onDelete: SetNull)
+
+  @@index([bookingId, changedAt])
+  @@index([changedById])
+}
+
+model PaymentMethod {
+  id             String   @id @default(uuid())
+  userId         String
+  provider       String   @db.VarChar(60)
+  type           String   @db.VarChar(30)
+  tokenReference String   @db.VarChar(255)
+  brand          String?  @db.VarChar(40)
+  lastFour       String?  @db.Char(4)
+  expiryMonth    Int?     @db.SmallInt
+  expiryYear     Int?     @db.SmallInt
+  status         String   @default("ACTIVE") @db.VarChar(20)
+  isDefault      Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  payments Payment[]
+
+  @@unique([id, userId])
+  @@unique([userId, provider, tokenReference])
+  @@index([userId, status])
+}
+
+model Payment {
+  id                String   @id @default(uuid())
+  bookingId         String
+  userId            String
+  paymentMethodId   String?
+  provider          String   @db.VarChar(60)
+  providerReference String?  @db.VarChar(255)
+  idempotencyKey    String?  @db.VarChar(255)
+  amount            Decimal  @db.Decimal(12, 2)
+  currency          String   @db.Char(3)
+  status            String   @default("PENDING") @db.VarChar(30)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  booking       Booking              @relation(fields: [bookingId, userId, currency], references: [id, userId, currency], onDelete: Restrict)
+  paymentMethod PaymentMethod?       @relation(fields: [paymentMethodId, userId], references: [id, userId], onDelete: Restrict)
+  transactions  PaymentTransaction[]
+  refunds       Refund[]
+
+  @@unique([provider, providerReference])
+  @@unique([provider, idempotencyKey])
+  @@index([bookingId, userId, currency, createdAt])
+  @@index([paymentMethodId, userId])
+  @@index([status, createdAt])
+}
+
+model PaymentTransaction {
+  id                String    @id @default(uuid())
+  paymentId         String
+  type              String    @db.VarChar(20)
+  status            String    @db.VarChar(20)
+  amount            Decimal   @db.Decimal(12, 2)
+  providerReference String?   @db.VarChar(255)
+  idempotencyKey    String?   @db.VarChar(255)
+  createdAt         DateTime  @default(now())
+  completedAt       DateTime?
+
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  @@unique([paymentId, providerReference])
+  @@unique([paymentId, idempotencyKey])
+  @@index([paymentId, createdAt])
+  @@index([status, createdAt])
+}
+
+model Refund {
+  id                String    @id @default(uuid())
+  paymentId         String
+  amount            Decimal   @db.Decimal(12, 2)
+  status            String    @default("PENDING") @db.VarChar(20)
+  reason            String?   @db.VarChar(500)
+  providerReference String?   @db.VarChar(255)
+  requestedAt       DateTime  @default(now())
+  processedAt       DateTime?
+
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  @@unique([paymentId, providerReference])
+  @@index([paymentId, status])
+  @@index([status, requestedAt])
 }
 
 model RefreshToken {
@@ -270,6 +556,8 @@ model RefreshToken {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
+
+  @@index([userId])
 }
 
 model Role {
@@ -305,6 +593,9 @@ model UserRole {
   role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
+
+  @@unique([userId, roleId])
+  @@index([roleId])
 }
 
 model RolePermission {
@@ -317,6 +608,9 @@ model RolePermission {
   permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
+
+  @@unique([roleId, permissionId])
+  @@index([permissionId])
 }
 
 model EmailVerification {
@@ -330,6 +624,8 @@ model EmailVerification {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
+
+  @@index([userId])
 }
 
 model PasswordReset {
@@ -356,6 +652,10 @@ model AuditLog {
   metadata Json?
 
   createdAt DateTime @default(now())
+
+  actor User? @relation("AuditLogActor", fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
 }
 
 model Vendor {
@@ -370,14 +670,16 @@ model Vendor {
   statusReason String?
 
   user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  category VendorCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-  fieldSet FieldSet?      @relation(fields: [fieldSetId], references: [id], onDelete: Cascade)
+  category VendorCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  fieldSet FieldSet?      @relation(fields: [fieldSetId], references: [id], onDelete: SetNull)
 
-  fields        VendorFieldValue[]
-  media         VendorMedia[]
-  statusHistory VendorStatusHistory[]
-  reviews       VendorReview[]
-  packages      VendorPackage[]
+  fields               VendorFieldValue[]
+  media                VendorMedia[]
+  listings             VendorListing[]
+  marketplaceResponses MarketplaceVendorResponse[]
+  statusHistory        VendorStatusHistory[]
+  reviews              VendorReview[]
+  packages             VendorPackage[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -387,6 +689,7 @@ model Vendor {
 
   @@index([userId])
   @@index([categoryId])
+  @@index([fieldSetId])
 }
 
 model VendorCategory {
@@ -402,17 +705,148 @@ model VendorCategory {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  vendors      Vendor[]
-  packageTypes PackageType[]
+  vendors                 Vendor[]
+  packageTypes            PackageType[]
+  marketplaceRequirements MarketplaceRequirement[]
 
   @@index([fieldSetId])
 }
 
-model VendorMedia {
-  id       String @id @default(uuid())
-  vendorId String
+model VendorListing {
+  id          String  @id @default(uuid())
+  vendorId    String
+  title       String  @db.VarChar(160)
+  description String?
+  isActive    Boolean @default(true)
 
-  vendor Vendor @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  vendor   Vendor          @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  packages VendorPackage[]
+
+  accommodations    TripAccommodation[]
+  transports        TripTransport[]
+  meals             TripMeal[]
+  activities        TripActivity[]
+  bookings          Booking[]
+  mediaAssociations MediaAssociation[]  @relation("MediaAssociationVendorListing")
+
+  @@index([vendorId])
+  @@index([isActive])
+}
+
+model MarketplaceRequirement {
+  id          String    @id @default(uuid())
+  requesterId String
+  tripId      String?
+  categoryId  String?
+  title       String    @db.VarChar(160)
+  details     String?
+  budgetMin   Decimal?  @db.Decimal(12, 2)
+  budgetMax   Decimal?  @db.Decimal(12, 2)
+  currency    String    @default("LKR") @db.Char(3)
+  status      String    @default("DRAFT") @db.VarChar(24)
+  startsOn    DateTime? @db.Date
+  endsOn      DateTime? @db.Date
+  expiresAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  requester User                        @relation(fields: [requesterId], references: [id], onDelete: Restrict)
+  trip      Trip?                       @relation(fields: [tripId], references: [id], onDelete: SetNull)
+  category  VendorCategory?             @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  responses MarketplaceVendorResponse[]
+
+  @@unique([id, currency])
+  @@index([requesterId, status, createdAt])
+  @@index([tripId])
+  @@index([categoryId, status])
+  @@index([status, expiresAt])
+}
+
+model MarketplaceVendorResponse {
+  id            String    @id @default(uuid())
+  requirementId String
+  vendorId      String
+  currency      String    @db.Char(3)
+  status        String    @default("INVITED") @db.VarChar(20)
+  message       String?   @db.VarChar(2000)
+  respondedAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  requirement MarketplaceRequirement @relation(fields: [requirementId, currency], references: [id, currency], onDelete: Restrict)
+  vendor      Vendor                 @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  offers      MarketplaceOffer[]
+
+  @@unique([requirementId, vendorId])
+  @@unique([id, currency])
+  @@index([vendorId, status, createdAt])
+  @@index([requirementId, status])
+  @@index([requirementId, currency])
+}
+
+model MarketplaceOffer {
+  id         String    @id @default(uuid())
+  responseId String
+  bookingId  String?   @unique
+  amount     Decimal   @db.Decimal(12, 2)
+  currency   String    @db.Char(3)
+  status     String    @default("DRAFT") @db.VarChar(20)
+  terms      String?   @db.VarChar(2000)
+  validUntil DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  response MarketplaceVendorResponse @relation(fields: [responseId, currency], references: [id, currency], onDelete: Restrict)
+  booking  Booking?                  @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+
+  @@index([responseId, currency, status])
+  @@index([status, validUntil])
+}
+
+model Notification {
+  id          String   @id @default(uuid())
+  createdById String?
+  type        String   @db.VarChar(30)
+  title       String   @db.VarChar(160)
+  body        String?
+  data        Json?
+  createdAt   DateTime @default(now())
+
+  createdBy  User?                   @relation("NotificationCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  recipients NotificationRecipient[]
+
+  @@index([type, createdAt])
+  @@index([createdById, createdAt])
+}
+
+model NotificationRecipient {
+  id             String    @id @default(uuid())
+  notificationId String
+  userId         String
+  status         String    @default("PENDING") @db.VarChar(20)
+  deliveredAt    DateTime?
+  readAt         DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([notificationId, userId])
+  @@index([userId, readAt, createdAt])
+  @@index([status, createdAt])
+}
+
+model VendorMedia {
+  id           String  @id @default(uuid())
+  vendorId     String
+  mediaAssetId String? @unique
+
+  vendor     Vendor      @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  mediaAsset MediaAsset? @relation(fields: [mediaAssetId], references: [id], onDelete: SetNull)
 
   type      VendorMediaType
   url       String
@@ -420,21 +854,96 @@ model VendorMedia {
   isActive  Boolean         @default(true)
   createdAt DateTime        @default(now())
   updatedAt DateTime        @updatedAt
+
+  @@index([vendorId])
 }
 
 model VendorReview {
-  id       String @id @default(uuid())
-  vendorId String
-  userId   String
+  id        String  @id @default(uuid())
+  vendorId  String
+  userId    String
+  tripId    String?
+  bookingId String?
 
-  vendor Vendor @relation(fields: [vendorId], references: [id], onDelete: Cascade)
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  rating  Int
-  comment String?
+  rating           Int
+  title            String?   @db.VarChar(120)
+  comment          String?   @db.VarChar(2000)
+  moderationStatus String    @default("PENDING") @db.VarChar(20)
+  moderationReason String?   @db.VarChar(500)
+  moderatedAt      DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  vendor            Vendor                    @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  user              User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trip              Trip?                     @relation("VendorReviewTrip", fields: [tripId], references: [id], onDelete: SetNull)
+  booking           Booking?                  @relation("VendorReviewBooking", fields: [bookingId], references: [id], onDelete: SetNull)
+  reports           ReviewReport[]
+  mediaAssociations MediaAssociation[]        @relation("MediaAssociationReview")
+  moderationHistory ReviewModerationHistory[]
+
+  @@unique([bookingId, userId])
+  @@index([vendorId, moderationStatus, createdAt])
+  @@index([tripId, moderationStatus])
+  @@index([userId, createdAt])
+}
+
+model ReviewReport {
+  id         String  @id @default(uuid())
+  reviewId   String
+  reporterId String
+  resolverId String?
+
+  reason         String  @db.VarChar(500)
+  details        String? @db.VarChar(2000)
+  status         String  @default("OPEN") @db.VarChar(20)
+  resolutionNote String? @db.VarChar(500)
+
+  resolvedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  review   VendorReview @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  reporter User         @relation("ReviewReportReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  resolver User?        @relation("ReviewReportResolver", fields: [resolverId], references: [id], onDelete: SetNull)
+
+  @@unique([reviewId, reporterId])
+  @@index([status, createdAt])
+  @@index([reporterId])
+  @@index([resolverId])
+}
+
+model UserStatusHistory {
+  id             String      @id @default(uuid())
+  userId         String
+  previousStatus UserStatus?
+  newStatus      UserStatus
+  changedById    String?
+  reason         String?     @db.VarChar(500)
+  changedAt      DateTime    @default(now())
+
+  user      User  @relation("UserStatusHistoryTarget", fields: [userId], references: [id], onDelete: Cascade)
+  changedBy User? @relation("UserStatusHistoryActor", fields: [changedById], references: [id], onDelete: SetNull)
+
+  @@index([userId, changedAt])
+  @@index([changedById, changedAt])
+}
+
+model ReviewModerationHistory {
+  id             String   @id @default(uuid())
+  reviewId       String
+  moderatorId    String?
+  previousStatus String?  @db.VarChar(20)
+  newStatus      String   @db.VarChar(20)
+  reason         String?  @db.VarChar(500)
+  changedAt      DateTime @default(now())
+
+  review    VendorReview @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  moderator User?        @relation("ReviewModerationActor", fields: [moderatorId], references: [id], onDelete: SetNull)
+
+  @@index([reviewId, changedAt])
+  @@index([moderatorId, changedAt])
 }
 
 model FieldSet {
@@ -485,7 +994,6 @@ model FieldSetField {
   updatedAt DateTime @updatedAt
 
   @@unique([fieldSetId, fieldId])
-  @@index([fieldSetId])
   @@index([fieldId])
 }
 
@@ -516,7 +1024,6 @@ model VendorFieldValue {
   createdAt DateTime @default(now())
 
   @@unique([vendorId, fieldId])
-  @@index([vendorId])
   @@index([fieldId])
 }
 
@@ -531,13 +1038,18 @@ model VendorStatusHistory {
   reason         String?
   changedBy      String
   changedAt      DateTime      @default(now())
+
+  changedByUser User @relation("VendorStatusChangedBy", fields: [changedBy], references: [id], onDelete: Restrict)
+
+  @@index([vendorId, changedAt])
+  @@index([changedBy, changedAt])
 }
 
 model PackageType {
   id         String @id @default(uuid())
   categoryId String
 
-  category VendorCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  category VendorCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
 
   name        String
   description String?
@@ -547,6 +1059,8 @@ model PackageType {
   updatedAt   DateTime             @updatedAt
 
   vendorPackages VendorPackage[]
+
+  @@index([categoryId])
 }
 
 model PackageTypeFieldSet {
@@ -569,6 +1083,9 @@ model PackageTypeField {
   field        PackageField @relation(fields: [fieldId], references: [id], onDelete: Cascade)
   isRequired   Boolean      @default(false)
   displayOrder Int          @default(0)
+
+  @@unique([fieldSetId, fieldId])
+  @@index([fieldId])
 }
 
 model VendorPackage {
@@ -579,16 +1096,24 @@ model VendorPackage {
 
   packageTypeId String
 
-  packageType PackageType @relation(fields: [packageTypeId], references: [id], onDelete: Cascade)
+  packageType PackageType @relation(fields: [packageTypeId], references: [id], onDelete: Restrict)
 
   title       String
   description String?
-  basePrice   Float
+  basePrice   Decimal  @db.Decimal(12, 2)
   isActive    Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
+  listingId String?
+
+  listing VendorListing? @relation(fields: [listingId], references: [id], onDelete: SetNull)
+
   fieldValues VendorPackageFieldValue[]
+
+  @@index([vendorId])
+  @@index([packageTypeId])
+  @@index([listingId])
 }
 
 model VendorPackageFieldValue {
@@ -602,6 +1127,9 @@ model VendorPackageFieldValue {
   field PackageField @relation(fields: [fieldId], references: [id])
 
   value String
+
+  @@unique([packageId, fieldId])
+  @@index([fieldId])
 }
 
 model PackageField {
@@ -637,3 +1165,425 @@ model PackageFieldOption {
   @@index([fieldId])
 }
 
+model TravelerProfile {
+  id String @id @default(uuid())
+
+  userId String @unique
+
+  bio      String?
+  homeCity String?
+  phone    String?
+
+  travelStyles       Json?
+  interests          Json?
+  languages          Json?
+  dietaryPreferences Json?
+
+  emergencyContactName  String?
+  emergencyContactPhone String?
+
+  onboardingCompletedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([homeCity])
+}
+
+model District {
+  id           String @id @default(uuid())
+  name         String
+  slug         String @unique
+  province     String
+  translations Json?
+
+  centerLatitude  Float?
+  centerLongitude Float?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  destinations Destination[]
+
+  @@index([province])
+}
+
+model TripDay {
+  id           String   @id @default(uuid())
+  tripId       String
+  dayNumber    Int
+  date         DateTime @db.Date
+  title        String?
+  notes        String?
+  startPlaceId String?
+  endPlaceId   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  startPlace Destination? @relation("TripDayStartPlace", fields: [startPlaceId], references: [id], onDelete: SetNull)
+  endPlace   Destination? @relation("TripDayEndPlace", fields: [endPlaceId], references: [id], onDelete: SetNull)
+
+  places         TripPlace[]
+  transports     TripTransport[]
+  meals          TripMeal[]
+  activities     TripActivity[]
+  itineraryItems ItineraryItem[]
+  routePlans     RoutePlan[]
+  warnings       PlanWarning[]
+
+  @@unique([tripId, dayNumber])
+  @@unique([id, tripId])
+  @@index([startPlaceId])
+  @@index([endPlaceId])
+}
+
+model TripPlace {
+  id                String  @id @default(uuid())
+  tripId            String
+  destinationId     String
+  tripDestinationId String?
+  dayId             String?
+
+  sortOrder Int     @default(0)
+  notes     String?
+  source    String  @default("MANUAL")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  trip        Trip        @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  destination Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  day         TripDay?    @relation(fields: [dayId, tripId], references: [id, tripId], onDelete: Restrict)
+
+  tripDestination TripDestination? @relation(fields: [tripDestinationId, tripId, destinationId], references: [id, tripId, destinationId], onDelete: Cascade)
+
+  @@unique([tripDestinationId, tripId, destinationId])
+  @@index([tripId, dayId])
+  @@index([dayId, sortOrder])
+  @@index([destinationId])
+}
+
+model TripAccommodation {
+  id              String  @id @default(uuid())
+  tripId          String
+  destinationId   String?
+  vendorListingId String?
+  bookingId       String?
+
+  name      String  @db.VarChar(160)
+  address   String? @db.VarChar(255)
+  latitude  Float?
+  longitude Float?
+
+  checkInDate   DateTime @db.Date
+  checkOutDate  DateTime @db.Date
+  rooms         Int      @db.SmallInt
+  estimatedCost Decimal? @db.Decimal(12, 2)
+  currency      String   @default("LKR") @db.Char(3)
+  notes         String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  vendorListing VendorListing? @relation(fields: [vendorListingId], references: [id], onDelete: SetNull)
+  booking       Booking?       @relation(fields: [bookingId, tripId], references: [id, tripId], onDelete: Restrict)
+
+  trip        Trip         @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  destination Destination? @relation(fields: [destinationId], references: [id], onDelete: SetNull)
+
+  @@index([tripId])
+  @@index([destinationId])
+  @@index([vendorListingId])
+  @@index([bookingId, tripId])
+}
+
+model TripTransport {
+  id              String  @id @default(uuid())
+  tripId          String
+  dayId           String
+  fromLabel       String  @db.VarChar(160)
+  toLabel         String  @db.VarChar(160)
+  fromPlaceId     String?
+  toPlaceId       String?
+  mode            String  @db.VarChar(30)
+  vendorListingId String?
+  bookingId       String?
+
+  departsAt     DateTime? @db.Timestamptz(6)
+  arrivesAt     DateTime? @db.Timestamptz(6)
+  distanceKm    Decimal?  @db.Decimal(8, 2)
+  durationMin   Int?
+  estimatedCost Decimal?  @db.Decimal(12, 2)
+  notes         String?
+
+  vendorListing VendorListing? @relation(fields: [vendorListingId], references: [id], onDelete: SetNull)
+  booking       Booking?       @relation(fields: [bookingId, tripId], references: [id, tripId], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  trip Trip    @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  day  TripDay @relation(fields: [dayId, tripId], references: [id, tripId], onDelete: Restrict)
+
+  fromPlace Destination? @relation("TransportFromPlace", fields: [fromPlaceId], references: [id], onDelete: SetNull)
+  toPlace   Destination? @relation("TransportToPlace", fields: [toPlaceId], references: [id], onDelete: SetNull)
+
+  @@index([tripId, dayId])
+  @@index([dayId])
+  @@index([fromPlaceId])
+  @@index([toPlaceId])
+  @@index([vendorListingId])
+  @@index([bookingId, tripId])
+}
+
+model TripMeal {
+  id              String  @id @default(uuid())
+  tripId          String
+  dayId           String
+  mealType        String  @db.VarChar(20)
+  name            String  @db.VarChar(160)
+  destinationId   String?
+  vendorListingId String?
+  bookingId       String?
+
+  plannedTime   DateTime? @db.Time(6)
+  estimatedCost Decimal?  @db.Decimal(12, 2)
+  dietaryNotes  String?   @db.VarChar(255)
+  source        String    @default("MANUAL") @db.VarChar(20)
+
+  vendorListing VendorListing? @relation(fields: [vendorListingId], references: [id], onDelete: SetNull)
+  booking       Booking?       @relation(fields: [bookingId, tripId], references: [id, tripId], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  trip        Trip         @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  day         TripDay      @relation(fields: [dayId, tripId], references: [id, tripId], onDelete: Restrict)
+  destination Destination? @relation(fields: [destinationId], references: [id], onDelete: SetNull)
+
+  @@index([tripId, dayId])
+  @@index([dayId])
+  @@index([destinationId])
+  @@index([vendorListingId])
+  @@index([bookingId, tripId])
+}
+
+model TripActivity {
+  id              String  @id @default(uuid())
+  tripId          String
+  dayId           String
+  title           String  @db.VarChar(160)
+  category        String? @db.VarChar(40)
+  destinationId   String?
+  vendorListingId String?
+  bookingId       String?
+
+  startTime     DateTime? @db.Time(6)
+  durationMin   Int?      @db.SmallInt
+  participants  Int?      @db.SmallInt
+  estimatedCost Decimal?  @db.Decimal(12, 2)
+  notes         String?
+  source        String    @default("MANUAL") @db.VarChar(20)
+
+  vendorListing VendorListing? @relation(fields: [vendorListingId], references: [id], onDelete: SetNull)
+  booking       Booking?       @relation(fields: [bookingId, tripId], references: [id, tripId], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  trip        Trip         @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  day         TripDay      @relation(fields: [dayId, tripId], references: [id, tripId], onDelete: Restrict)
+  destination Destination? @relation(fields: [destinationId], references: [id], onDelete: SetNull)
+
+  @@index([tripId, dayId])
+  @@index([dayId])
+  @@index([destinationId])
+  @@index([vendorListingId])
+  @@index([bookingId, tripId])
+}
+
+model ItineraryItem {
+  id        String    @id @default(uuid())
+  tripId    String
+  dayId     String
+  itemType  String    @db.VarChar(20)
+  itemId    String
+  startTime DateTime? @db.Time(6)
+  endTime   DateTime? @db.Time(6)
+  sortOrder Int       @default(0)
+  isLocked  Boolean   @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  trip Trip    @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  day  TripDay @relation(fields: [dayId, tripId], references: [id, tripId], onDelete: Restrict)
+
+  @@index([tripId, dayId, sortOrder])
+  @@index([itemType, itemId])
+}
+
+model TripBudget {
+  id          String  @id @default(uuid())
+  tripId      String
+  category    String  @db.VarChar(30)
+  limitAmount Decimal @db.Decimal(12, 2)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@unique([tripId, category])
+}
+
+model RoutePlan {
+  id         String @id @default(uuid())
+  tripId     String
+  dayId      String
+  status     String @default("PENDING") @db.VarChar(20)
+  travelMode String @default("DRIVING") @db.VarChar(20)
+
+  originalOrder  Json?
+  optimizedOrder Json?
+
+  originalDistanceKm  Decimal? @db.Decimal(8, 2)
+  optimizedDistanceKm Decimal? @db.Decimal(8, 2)
+
+  originalDurationMin  Int?
+  optimizedDurationMin Int?
+
+  errorMessage String?
+
+  requestedAt DateTime  @default(now())
+  completedAt DateTime?
+  acceptedAt  DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  trip Trip    @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  day  TripDay @relation(fields: [dayId, tripId], references: [id, tripId], onDelete: Restrict)
+
+  @@index([tripId, dayId])
+  @@index([dayId])
+  @@index([status])
+}
+
+model AISuggestion {
+  id             String  @id @default(uuid())
+  tripId         String
+  userId         String
+  type           String  @db.VarChar(30)
+  inputSnapshot  Json
+  output         Json
+  status         String  @default("GENERATED") @db.VarChar(30)
+  serviceVersion String? @db.VarChar(40)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trip Trip @relation(fields: [tripId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@index([tripId, userId])
+  @@index([userId])
+  @@index([status])
+}
+
+model PlaceInfoSnapshot {
+  id            String    @id @default(uuid())
+  destinationId String
+  source        String    @db.VarChar(60)
+  content       Json
+  fetchedAt     DateTime  @default(now())
+  expiresAt     DateTime?
+  isVerified    Boolean   @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  destination Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+
+  @@index([destinationId])
+  @@index([expiresAt])
+}
+
+model PlanWarning {
+  id         String    @id @default(uuid())
+  tripId     String
+  dayId      String?
+  code       String    @db.VarChar(40)
+  severity   String    @db.VarChar(20)
+  message    String    @db.VarChar(255)
+  resolvedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  trip Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  day  TripDay? @relation(fields: [dayId, tripId], references: [id, tripId], onDelete: Restrict)
+
+  @@index([tripId, dayId])
+  @@index([dayId])
+  @@index([code])
+}
+
+model TripShare {
+  id         String    @id @default(uuid())
+  tripId     String
+  token      String    @unique @db.VarChar(64)
+  permission String    @default("VIEW") @db.VarChar(20)
+  expiresAt  DateTime?
+  revokedAt  DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId])
+}
+
+model TripParticipant {
+  id        String    @id @default(uuid())
+  tripId    String
+  userId    String
+  role      String    @default("VIEWER") @db.VarChar(20)
+  status    String    @default("ACTIVE") @db.VarChar(20)
+  joinedAt  DateTime  @default(now())
+  leftAt    DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([tripId, userId])
+  @@index([tripId, status])
+  @@index([userId, status])
+}
+
+model TripInvitation {
+  id           String    @id @default(uuid())
+  tripId       String
+  invitedById  String
+  inviteeEmail String    @db.VarChar(320)
+  role         String    @default("VIEWER") @db.VarChar(20)
+  status       String    @default("PENDING") @db.VarChar(20)
+  expiresAt    DateTime?
+  respondedAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  trip      Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  invitedBy User @relation(fields: [invitedById], references: [id], onDelete: Cascade)
+
+  @@index([tripId, status, createdAt])
+  @@index([invitedById])
+}
