@@ -1,23 +1,35 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { FiMail } from "react-icons/fi";
+import { useEffect, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { FiArrowRight } from "react-icons/fi";
+import api, { extractApiError } from "@/lib/api";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
-import Checkbox from "@/components/ui/Checkbox";
 import PasswordInput from "@/components/auth/PasswordInput";
 import AuthOptionsRow from "@/components/auth/AuthOptionsRow";
 import SocialLoginButtons from "@/components/auth/SocialLoginButtons";
 
 export default function LoginForm() {
+  const router = useRouter();
   const [rememberMe, setRememberMe] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("registered") === "1") {
+      setNotice("Account created! Please verify your email and sign in.");
+    }
+  }, []);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    setNotice("");
 
     if (!email.trim() || !password) {
       setError("Please enter your email and password.");
@@ -29,42 +41,58 @@ export default function LoginForm() {
       return;
     }
 
-    // TODO: Connect this form to the backend authentication API.
-    setError("Login API is not connected yet.");
+    try {
+      setIsLoading(true);
+      const response = await api.post("/auth/login", {
+        email: email.trim(),
+        password,
+      });
+
+      localStorage.setItem("access_token", response.data.access_token);
+      localStorage.setItem("refresh_token", response.data.refresh_token);
+      localStorage.setItem("user", JSON.stringify(response.data.user));
+
+      router.push("/dashboard");
+    } catch (err: unknown) {
+      setError(extractApiError(err, "Invalid email or password."));
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="w-full space-y-5">
+    <form onSubmit={handleSubmit} className="w-full space-y-4">
       <Input
-        label="Email address"
         name="email"
         inputMode="email"
         type="email"
         autoComplete="email"
-        placeholder="Enter your email address"
-        leftIcon={<FiMail size={18} />}
+        placeholder="Email Address"
         value={email}
         onChange={(event) => setEmail(event.target.value)}
         required
       />
 
-      <div className="space-y-2">
-        <PasswordInput
-          name="password"
-          placeholder="Enter your password"
-          autoComplete="current-password"
-          value={password}
-          onChange={setPassword}
-          required
-        />
-
-        <p className="hidden">Password field integration placeholder</p>
-      </div>
+      <PasswordInput
+        name="password"
+        placeholder="Password"
+        autoComplete="current-password"
+        showLeftIcon={false}
+        value={password}
+        onChange={setPassword}
+        required
+      />
 
       <AuthOptionsRow
         rememberMe={rememberMe}
         onRememberMeChange={setRememberMe}
       />
+
+      {notice && (
+        <p role="status" className="rounded-xl bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-700">
+          {notice}
+        </p>
+      )}
 
       {error && (
         <p role="alert" className="text-sm text-red-600">
@@ -72,14 +100,21 @@ export default function LoginForm() {
         </p>
       )}
 
-      <Button type="submit" fullWidth size="lg">
-        Sign In
+      <Button
+        type="submit"
+        fullWidth
+        size="lg"
+        disabled={isLoading}
+        className="gap-2"
+      >
+        <span>{isLoading ? "Signing in..." : "Continue to Xplore"}</span>
+        <FiArrowRight size={17} aria-hidden="true" />
       </Button>
 
-      <div className="flex items-center gap-3">
-        <div className="h-px flex-1 bg-slate-200" />
-        <span className="text-xs text-slate-400">OR CONTINUE WITH</span>
-        <div className="h-px flex-1 bg-slate-200" />
+      <div className="pt-2 text-center">
+        <span className="text-[11px] font-medium tracking-wider text-slate-400">
+          OR CONTINUE WITH
+        </span>
       </div>
 
       <SocialLoginButtons

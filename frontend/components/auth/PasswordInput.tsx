@@ -11,17 +11,19 @@ type PasswordInputProps = {
   required?: boolean;
   autoComplete?: string;
   error?: string;
+  showLeftIcon?: boolean;
   value: string;
   onChange: (value: string) => void;
 };
 
 export default function PasswordInput({
-  label = "Password",
+  label,
   name = "password",
   placeholder = "Enter your password",
   required = true,
   autoComplete = "current-password",
   error,
+  showLeftIcon = true,
   value,
   onChange,
 }: PasswordInputProps) {
@@ -29,26 +31,30 @@ export default function PasswordInput({
 
   return (
     <div className="w-full space-y-2">
-      <label
-        htmlFor={name}
-        className="block text-sm font-medium text-slate-700"
-      >
-        {label}
-      </label>
+      {label && (
+        <label
+          htmlFor={name}
+          className="block text-sm font-medium text-slate-700"
+        >
+          {label}
+        </label>
+      )}
 
       <div
         className={[
-          "flex min-h-12 items-center gap-3 rounded-xl border bg-white px-4",
+          "flex min-h-12 items-center gap-3 rounded-xl border bg-white px-4 shadow-sm",
           "transition-colors focus-within:border-sky-500",
           "focus-within:ring-2 focus-within:ring-sky-100",
-          error ? "border-red-400" : "border-slate-200",
+          error ? "border-red-400" : "border-slate-100",
         ].join(" ")}
       >
-        <FiLock
-          aria-hidden="true"
-          className="shrink-0 text-slate-400"
-          size={18}
-        />
+        {showLeftIcon && (
+          <FiLock
+            aria-hidden="true"
+            className="shrink-0 text-slate-400"
+            size={18}
+          />
+        )}
 
         <input
           id={name}

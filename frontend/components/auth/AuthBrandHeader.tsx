@@ -1,6 +1,5 @@
 
 import Link from "next/link";
-import { FiCompass } from "react-icons/fi";
 
 type AuthBrandHeaderProps = {
   title?: string;
@@ -8,8 +7,8 @@ type AuthBrandHeaderProps = {
 };
 
 export default function AuthBrandHeader({
-  title = "Welcome back!",
-  subtitle = "Sign in to continue your journey with Xplore.",
+  title,
+  subtitle,
 }: AuthBrandHeaderProps) {
   return (
     <div className="w-full space-y-6">
@@ -18,24 +17,28 @@ export default function AuthBrandHeader({
         aria-label="Xplore home"
         className="inline-flex items-center gap-2.5"
       >
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500 text-white">
-          <FiCompass size={23} aria-hidden="true" />
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500 text-sm font-bold text-white shadow-sm">
+          X
         </span>
 
-        <span className="text-2xl font-bold tracking-tight text-slate-900">
+        <span className="text-xl font-bold tracking-tight text-slate-900">
           Xplore
         </span>
       </Link>
 
-      <div className="space-y-2">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-          {title}
-        </h1>
+      {(title || subtitle) && (
+        <div className="space-y-2">
+          {title && (
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+              {title}
+            </h1>
+          )}
 
-        <p className="text-sm leading-6 text-slate-500">
-          {subtitle}
-        </p>
-      </div>
+          {subtitle && (
+            <p className="text-sm leading-6 text-slate-500">{subtitle}</p>
+          )}
+        </div>
+      )}
     </div>
   );
 }
