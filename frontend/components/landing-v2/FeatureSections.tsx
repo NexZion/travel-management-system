@@ -6,10 +6,10 @@ import TravelImagePlaceholder from "@/components/ui/TravelImagePlaceholder";
 type Item = { icon: LucideIcon; title: string; text: string };
 
 const IconCard = ({ icon: Icon, title, text }: Item) => (
-  <div className="card p-6 shadow-sm">
+  <div className="card p-8 shadow-sm">
     <span className="grid h-9 w-9 place-items-center rounded-lg bg-primary/10 text-primary"><Icon size={18} aria-hidden /></span>
     <h3 className="mt-4 font-semibold">{title}</h3>
-    <p className="mt-2 text-xs text-muted">{text}</p>
+    <p className="mt-2 text-sm leading-relaxed text-muted">{text}</p>
   </div>
 );
 
@@ -19,7 +19,7 @@ export const IconCards = ({ items }: { items: Item[] }) => (
 
 export function WhyXplore() {
   return (
-    <section className="container-x section">
+    <section className="container-x landing-section">
       <SectionHead label="Why Xplore" title="Travel Smarter. Travel Better." text="Personalized recommendations, verified vendors, and budget-friendly planning come together in one seamless experience." />
       <IconCards items={[
         { icon: Sparkles, title: "Personalized Recommendations", text: "Get tailored itinerary ideas that match your interests, pace, and budget from the moment you start planning." },
@@ -32,7 +32,7 @@ export function WhyXplore() {
 
 export function AICompanion() {
   return (
-    <section id="about" className="container-x section grid items-center gap-10 md:grid-cols-2">
+    <section id="about" className="container-x landing-section grid items-center gap-10 md:grid-cols-2 lg:gap-14">
       <div>
         <p className="text-xs font-semibold text-primary">Meet Your AI Travel Companion</p>
         <h2 className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">Your itinerary, smarter from day one</h2>
@@ -47,7 +47,7 @@ export function AICompanion() {
       <TravelImagePlaceholder
         kind="planner"
         label="Trip planning"
-        className="h-[320px] w-full rounded-2xl shadow-lg md:h-[380px]"
+        className="h-[360px] w-full rounded-2xl shadow-lg md:h-[440px] lg:h-[560px]"
       />
     </section>
   );
@@ -55,7 +55,7 @@ export function AICompanion() {
 
 export function Future() {
   return (
-    <section className="container-x section">
+    <section className="container-x landing-section">
       <SectionHead label="Future vision" title="Building The Future Of Travel" text="We're shaping smarter planning tools, more accurate budgeting, and a community that makes every trip feel more personal." />
       <IconCards items={[
         { icon: Bot, title: "AI Travel Assistant", text: "Smarter itinerary suggestions that learn from your preferences and adapt to every stage of planning." },

@@ -7,15 +7,17 @@ const cols = [
   { title: "Company", links: ["About", "Contact", "Become a Vendor"] },
 ];
 
-export default function Footer() {
+export default function Footer({ variant = "default" }: { variant?: "default" | "landing" }) {
+  const isLanding = variant === "landing";
+
   return (
-    <footer id="contact" className="border-t border-line bg-white">
-      <div className="container-x grid gap-10 py-12 md:grid-cols-[1.4fr_1fr_1fr_1.6fr]">
+    <footer id="contact" className={`border-t border-line bg-white ${isLanding ? "lg:rounded-b-[24px]" : ""}`}>
+      <div className={`container-x grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1.6fr] ${isLanding ? "py-12 lg:pt-16 lg:pb-10" : "py-12"}`}>
         <div>
           <p>
             <XploreBrand />
           </p>
-          <p className="mt-3 max-w-xs text-sm text-muted">Intelligent Sri Lankan travel planning for travelers who want more discovery, less friction, and better itineraries.</p>
+          <p className="mt-3 max-w-xs text-sm text-muted">Intelligent Sri Lankan travel planning for travelers who want more discovery, less friction, and better experiences.</p>
         </div>
         {cols.map((c) => (
           <div key={c.title}>
@@ -34,7 +36,7 @@ export default function Footer() {
           </form>
         </div>
       </div>
-      <div className="container-x flex items-center justify-between border-t border-line py-5 text-xs text-muted">
+      <div className={`container-x flex items-center justify-between border-t border-line py-5 text-xs text-muted ${isLanding ? "lg:mt-10" : ""}`}>
         <p>© {new Date().getFullYear()} Xplore</p>
         <div className="flex gap-4">
           {[FaFacebookF, FaLinkedinIn, FaYoutube, FaInstagram].map((I, i) => <I key={i} size={16} aria-hidden />)}

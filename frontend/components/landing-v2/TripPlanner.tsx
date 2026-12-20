@@ -164,7 +164,7 @@ function SelectField({
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${id}-error` : undefined}
         onChange={(event) => onChange(event.target.value)}
-        className="field mt-1 w-full font-normal"
+        className="field mt-1 min-h-12 w-full font-normal"
       >
         <option value="" disabled>
           Choose {label.toLowerCase()}
@@ -221,7 +221,7 @@ export default function TripPlanner() {
   }
 
   return (
-    <section className="container-x section">
+    <section className="container-x landing-section">
       <SectionHead
         label="Trip planner"
         title="Plan your Sri Lanka adventure in minutes"
@@ -230,7 +230,7 @@ export default function TripPlanner() {
       <form
         noValidate
         onSubmit={handleSubmit}
-        className="card space-y-4 p-6 shadow-sm"
+        className="card space-y-6 p-8 shadow-sm"
       >
         {Object.keys(errors).length > 0 && (
           <p
@@ -240,7 +240,7 @@ export default function TripPlanner() {
             Please check the highlighted fields and try again.
           </p>
         )}
-        <div className="grid gap-4 md:grid-cols-4">
+        <div>
           <label htmlFor="destination" className="block text-xs font-medium">
             Destination
             <input
@@ -255,7 +255,7 @@ export default function TripPlanner() {
               aria-invalid={Boolean(errors.destination)}
               aria-describedby={errors.destination ? "destination-error" : undefined}
               onChange={(event) => updateField("destination", event.target.value)}
-              className="field mt-1 w-full font-normal"
+              className="field mt-1 min-h-12 w-full font-normal"
             />
             <datalist id="destination-options">
               {DESTINATIONS.map((destination) => (
@@ -264,6 +264,8 @@ export default function TripPlanner() {
             </datalist>
             <FieldError id="destination-error" message={errors.destination} />
           </label>
+        </div>
+        <div className="grid gap-4 md:grid-cols-3">
           <SelectField
             id="tripType"
             label="Trip type"
@@ -291,7 +293,7 @@ export default function TripPlanner() {
               aria-invalid={Boolean(errors.startDate)}
               aria-describedby={errors.startDate ? "startDate-error" : undefined}
               onChange={(event) => updateField("startDate", event.target.value)}
-              className="field mt-1 w-full font-normal"
+              className="field mt-1 min-h-12 w-full font-normal"
             />
             <FieldError id="startDate-error" message={errors.startDate} />
           </label>
@@ -309,7 +311,7 @@ export default function TripPlanner() {
               aria-invalid={Boolean(errors.endDate)}
               aria-describedby={errors.endDate ? "endDate-error" : undefined}
               onChange={(event) => updateField("endDate", event.target.value)}
-              className="field mt-1 w-full font-normal"
+              className="field mt-1 min-h-12 w-full font-normal"
             />
             <FieldError id="endDate-error" message={errors.endDate} />
           </label>
@@ -333,7 +335,7 @@ export default function TripPlanner() {
         <div
           role="group"
           aria-label="Choose a travel vibe (optional)"
-          className="flex flex-wrap justify-center gap-2"
+          className="flex flex-wrap justify-center gap-3"
         >
           <input type="hidden" name="vibe" value={vibe ?? ""} />
           {VIBES.map((option) => (
@@ -345,7 +347,7 @@ export default function TripPlanner() {
                 setVibe(vibe === option ? null : option);
                 setPlan(null);
               }}
-              className={`rounded-full px-3 py-1 text-[11px] ${
+              className={`rounded-full px-4 py-2 text-xs ${
                 vibe === option ? "bg-primary text-white" : "bg-primary/10 text-primary"
               }`}
             >
@@ -356,7 +358,7 @@ export default function TripPlanner() {
         <div className="flex justify-end">
           <button
             type="submit"
-            className="h-10 rounded-lg bg-primary px-6 text-sm font-semibold text-white hover:bg-primary-dark"
+            className="h-12 rounded-lg bg-primary px-6 text-sm font-semibold text-white hover:bg-primary-dark"
           >
             Explore sample ideas
           </button>

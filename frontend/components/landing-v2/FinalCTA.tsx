@@ -2,7 +2,7 @@ import Button from "@/components/ui/Button";
 
 export default function FinalCTA() {
   return (
-    <section className="mt-12 bg-primary py-16 text-white">
+    <section className="bg-primary py-16 text-white lg:py-28">
       <div className="container-x">
         <p className="text-xs font-medium text-white/80">Ready to start</p>
         <h2 className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">Your Next Adventure Starts Here</h2>

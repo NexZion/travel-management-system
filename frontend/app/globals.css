@@ -84,6 +84,10 @@ button {
   padding-block: var(--section-space);
 }
 
+.landing-section {
+  padding-block: var(--section-space);
+}
+
 .eyebrow {
   display: inline-block;
   margin-bottom: 10px;
@@ -158,6 +162,12 @@ button {
 .btn-secondary:hover {
   border-color: #7dd3fc;
   background: #f0faff;
+}
+
+@media (min-width: 1024px) {
+  .landing-section {
+    padding-block: 80px;
+  }
 }
 
 @media (max-width: 640px) {

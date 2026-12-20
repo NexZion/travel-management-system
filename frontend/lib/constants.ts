@@ -247,7 +247,7 @@ export const NAV_LINKS = [
 export const DESTINATIONS = [
   { title: "Mountains & Nature", text: "Hike through misty hills, discover waterfalls, and experience the island's most scenic routes.", visual: "mountains" },
   { title: "Beaches & Islands", text: "Relax on the coast, explore island hideaways, and soak up the laid-back rhythm of the ocean.", visual: "beaches" },
-  { title: "Wildlife & Adventure", text: "Go on safari, trek through forests, and encounter the wild beauty of Sri Lanka's national parks.", visual: "wildlife" },
+  { title: "Wildlife & Adventure", text: "Go on safari, trek through forests, and experience the wild beauty of Sri Lanka's national parks.", visual: "wildlife" },
   { title: "Heritage & Culture", text: "Visit ancient sites, learn local traditions, and connect with the stories behind every landmark.", visual: "heritage" },
 ] as const;
 

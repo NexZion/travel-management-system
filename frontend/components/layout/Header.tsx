@@ -7,9 +7,14 @@ import Button from "@/components/ui/Button";
 import XploreBrand from "@/components/ui/XploreBrand";
 import { NAV_LINKS } from "@/lib/constants";
 
-export default function Header() {
+type HeaderProps = {
+  variant?: "default" | "landing";
+};
+
+export default function Header({ variant = "default" }: HeaderProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const isLanding = variant === "landing";
 
   useEffect(() => {
     if (!isMobileMenuOpen) return;
@@ -26,9 +31,9 @@ export default function Header() {
   }, [isMobileMenuOpen]);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur">
-      <div className="container-x">
-        <div className="flex h-16 items-center justify-between">
+    <header className={`sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur ${isLanding ? "lg:rounded-t-[24px]" : ""}`}>
+      <div className={`container-x ${isLanding ? "lg:py-6" : ""}`}>
+        <div className={`flex h-16 items-center justify-between ${isLanding ? "lg:h-[54px]" : ""}`}>
           <Link href="/" aria-label="Xplore home">
             <XploreBrand />
           </Link>

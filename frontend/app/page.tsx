@@ -10,7 +10,7 @@ import FinalCTA from "@/components/landing-v2/FinalCTA";
 export default function LandingPage() {
   return (
     <>
-      <Header />
+      <Header variant="landing" />
       <main>
         <Hero />
         <TripPlanner />
@@ -25,7 +25,7 @@ export default function LandingPage() {
         <Future />
         <FinalCTA />
       </main>
-      <Footer />
+      <Footer variant="landing" />
     </>
   );
 }

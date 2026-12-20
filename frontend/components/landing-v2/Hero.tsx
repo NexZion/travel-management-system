@@ -3,7 +3,7 @@ import Button from "@/components/ui/Button";
 
 export default function Hero() {
   return (
-    <section className="container-x grid items-center gap-10 py-16 md:grid-cols-2">
+    <section className="container-x grid items-center gap-10 py-16 md:grid-cols-2 lg:gap-14 lg:pt-[72px] lg:pb-20">
       <div>
         <span className="inline-block rounded-full bg-primary/10 px-3 py-1 text-[11px] font-medium text-primary">Intelligent Sri Lankan Travel Platform</span>
         <h1 className="mt-5 text-4xl font-bold leading-tight tracking-tight md:text-5xl">Explore Sri Lanka Like Never Before</h1>
@@ -16,7 +16,7 @@ export default function Hero() {
           {["Verified vendors", "Budget-aware planning", "Hidden gems"].map((t) => <li key={t} className="rounded-full border border-line bg-white px-3 py-1">{t}</li>)}
         </ul>
       </div>
-      <Image src="/images/auth-travel.jpg" alt="Sri Lankan mountain landscape" width={640} height={520} priority className="h-[320px] w-full rounded-2xl object-cover shadow-lg md:h-[420px]" />
+      <Image src="/images/sri-lanka-landscape.jpg" alt="Winding road through Sri Lanka's Ella hill country" width={640} height={520} sizes="(min-width: 1280px) 612px, (min-width: 768px) 50vw, calc(100vw - 28px)" priority className="h-[320px] w-full rounded-2xl object-cover shadow-lg md:h-[420px] lg:h-[560px]" />
     </section>
   );
 }
