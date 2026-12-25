@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { FiArrowRight } from "react-icons/fi";
 import api, { extractApiError } from "@/lib/api";
@@ -10,21 +10,18 @@ import PasswordInput from "@/components/auth/PasswordInput";
 import AuthOptionsRow from "@/components/auth/AuthOptionsRow";
 import SocialLoginButtons from "@/components/auth/SocialLoginButtons";
 
-export default function LoginForm() {
+export default function LoginForm({ registered }: { registered: boolean }) {
   const router = useRouter();
   const [rememberMe, setRememberMe] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState(
+    registered
+      ? "Account created. Open the verification link printed in the backend terminal, then sign in."
+      : "",
+  );
   const [isLoading, setIsLoading] = useState(false);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("registered") === "1") {
-      setNotice("Account created! Please verify your email and sign in.");
-    }
-  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -54,7 +51,13 @@ export default function LoginForm() {
 
       router.push("/dashboard");
     } catch (err: unknown) {
-      setError(extractApiError(err, "Invalid email or password."));
+      const message = extractApiError(err, "Invalid email or password.");
+      setError(message);
+      if (message === "Please verify your email first") {
+        setNotice(
+          "Open the verification link printed in the backend terminal, then try signing in again.",
+        );
+      }
     } finally {
       setIsLoading(false);
     }

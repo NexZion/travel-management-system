@@ -5,7 +5,13 @@ import AuthTabs from "@/components/auth/AuthTabs";
 import AuthFormPanel from "@/components/auth/AuthFormPanel";
 import LoginForm from "@/components/auth/LoginForm";
 
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ registered?: string }>;
+}) {
+  const { registered } = await searchParams;
+
   return (
     <main className="flex min-h-screen w-full bg-white">
       <AuthBrandPanel />
@@ -16,7 +22,7 @@ export default function LoginPage() {
 
           <AuthTabs />
 
-          <LoginForm />
+          <LoginForm registered={registered === "1"} />
         </div>
       </AuthFormPanel>
     </main>

@@ -4,3 +4,4 @@ dist
 .env
 
 /generated/prisma
+/vendor-document-storage

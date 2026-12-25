@@ -34,6 +34,47 @@ enum VendorStatus {
   SUSPENDED
 }
 
+enum VendorBusinessType {
+  INDIVIDUAL
+  COMPANY
+}
+
+enum VendorProfileStatus {
+  DRAFT
+  PENDING
+  NEEDS_INFO
+  APPROVED
+  REJECTED
+}
+
+enum VendorDocumentType {
+  BUSINESS_REGISTRATION
+  TOURISM_LICENSE
+  ID_DOCUMENT
+  OTHER
+}
+
+enum VendorDocumentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum VendorListingCategory {
+  ACCOMMODATION
+  RESTAURANT
+  TRANSPORT
+  ACTIVITY
+  GUIDE
+}
+
+enum VendorListingStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  ARCHIVED
+}
+
 enum VendorMediaType {
   LOGO
   IMAGE
@@ -109,32 +150,36 @@ model User {
   updated_at DateTime @updatedAt
 
   travelerProfile TravelerProfile?
+  vendorProfile   VendorProfile?   @relation("VendorProfileOwner")
 
-  refreshTokens           RefreshToken[]
-  bookings                Booking[]
-  roles                   UserRole[]
-  vendors                 Vendor[]
-  emailVerification       EmailVerification[]
-  trips                   Trip[]
-  reviews                 VendorReview[]
-  aiSuggestions           AISuggestion[]
-  bookingStatusChanges    BookingStatusHistory[]
-  paymentMethods          PaymentMethod[]
-  resolvedReviewReports   ReviewReport[]               @relation("ReviewReportResolver")
-  submittedReviewReports  ReviewReport[]               @relation("ReviewReportReporter")
-  tripParticipations      TripParticipant[]
-  sentTripInvitations     TripInvitation[]
-  marketplaceRequirements MarketplaceRequirement[]
-  createdNotifications    Notification[]               @relation("NotificationCreator")
-  notificationRecipients  NotificationRecipient[]
-  uploadedMediaAssets     MediaAsset[]                 @relation("MediaAssetUploader")
-  mediaAssociations       MediaAssociation[]           @relation("MediaAssociationUser")
-  auditLogs               AuditLog[]                   @relation("AuditLogActor")
-  vendorStatusChanges     VendorStatusHistory[]        @relation("VendorStatusChangedBy")
-  userStatusChanges       UserStatusHistory[]          @relation("UserStatusHistoryTarget")
-  userStatusChangesMade   UserStatusHistory[]          @relation("UserStatusHistoryActor")
-  reviewModerationActions ReviewModerationHistory[]    @relation("ReviewModerationActor")
-  destinationInteractions UserDestinationInteraction[]
+  refreshTokens               RefreshToken[]
+  bookings                    Booking[]
+  roles                       UserRole[]
+  vendors                     Vendor[]
+  emailVerification           EmailVerification[]
+  trips                       Trip[]
+  reviews                     VendorReview[]
+  aiSuggestions               AISuggestion[]
+  bookingStatusChanges        BookingStatusHistory[]
+  paymentMethods              PaymentMethod[]
+  resolvedReviewReports       ReviewReport[]               @relation("ReviewReportResolver")
+  submittedReviewReports      ReviewReport[]               @relation("ReviewReportReporter")
+  tripParticipations          TripParticipant[]
+  sentTripInvitations         TripInvitation[]
+  marketplaceRequirements     MarketplaceRequirement[]
+  createdNotifications        Notification[]               @relation("NotificationCreator")
+  notificationRecipients      NotificationRecipient[]
+  uploadedMediaAssets         MediaAsset[]                 @relation("MediaAssetUploader")
+  mediaAssociations           MediaAssociation[]           @relation("MediaAssociationUser")
+  auditLogs                   AuditLog[]                   @relation("AuditLogActor")
+  vendorStatusChanges         VendorStatusHistory[]        @relation("VendorStatusChangedBy")
+  verifiedVendorProfiles      VendorProfile[]              @relation("VendorProfileVerifier")
+  vendorVerificationActions   VendorVerificationHistory[]  @relation("VendorVerificationActor")
+  vendorDocumentReviewActions VendorDocumentHistory[]      @relation("VendorDocumentReviewActor")
+  userStatusChanges           UserStatusHistory[]          @relation("UserStatusHistoryTarget")
+  userStatusChangesMade       UserStatusHistory[]          @relation("UserStatusHistoryActor")
+  reviewModerationActions     ReviewModerationHistory[]    @relation("ReviewModerationActor")
+  destinationInteractions     UserDestinationInteraction[]
 }
 
 model Trip {
@@ -692,6 +737,108 @@ model Vendor {
   @@index([fieldSetId])
 }
 
+model VendorProfile {
+  id                 String              @id @default(uuid())
+  userId             String              @unique
+  businessName       String?             @db.VarChar(160)
+  businessType       VendorBusinessType?
+  categories         Json?
+  description        String?
+  contactPhone       String?
+  contactEmail       String?
+  whatsapp           String?
+  website            String?
+  address            String?
+  districtId         String?
+  latitude           Float?
+  longitude          Float?
+  logoPath           String?
+  verificationStatus VendorProfileStatus @default(DRAFT)
+  verificationNote   String?
+  submittedAt        DateTime?
+  verifiedAt         DateTime?
+  verifiedById       String?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  user                User                        @relation("VendorProfileOwner", fields: [userId], references: [id], onDelete: Cascade)
+  district            District?                   @relation(fields: [districtId], references: [id], onDelete: SetNull)
+  verifiedBy          User?                       @relation("VendorProfileVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
+  documents           VendorDocument[]
+  verificationHistory VendorVerificationHistory[]
+  listings            VendorServiceListing[]
+
+  @@index([districtId])
+}
+
+model VendorServiceListing {
+  id              String                @id @default(uuid())
+  vendorProfileId String
+  category        VendorListingCategory
+  title           String                @db.VarChar(160)
+  description     String?
+  attributes      Json
+  status          VendorListingStatus   @default(DRAFT)
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+
+  vendorProfile VendorProfile @relation(fields: [vendorProfileId], references: [id], onDelete: Cascade)
+
+  @@index([vendorProfileId, status])
+  @@index([category, status])
+}
+
+model VendorDocument {
+  id              String               @id @default(uuid())
+  vendorProfileId String
+  type            VendorDocumentType
+  filePath        String
+  status          VendorDocumentStatus @default(PENDING)
+  reviewNote      String?
+  originalName    String
+  mimeType        String
+  sizeBytes       Int
+  uploadedAt      DateTime             @default(now())
+  reviewedAt      DateTime?
+
+  vendorProfile VendorProfile           @relation(fields: [vendorProfileId], references: [id], onDelete: Cascade)
+  history       VendorDocumentHistory[]
+
+  @@index([vendorProfileId, status])
+}
+
+model VendorDocumentHistory {
+  id               String                @id @default(uuid())
+  vendorDocumentId String
+  previousStatus   VendorDocumentStatus?
+  newStatus        VendorDocumentStatus
+  note             String?
+  changedById      String?
+  createdAt        DateTime              @default(now())
+
+  vendorDocument VendorDocument @relation(fields: [vendorDocumentId], references: [id], onDelete: Cascade)
+  changedBy      User?          @relation("VendorDocumentReviewActor", fields: [changedById], references: [id], onDelete: SetNull)
+
+  @@index([vendorDocumentId, createdAt])
+  @@index([changedById, createdAt])
+}
+
+model VendorVerificationHistory {
+  id              String               @id @default(uuid())
+  vendorProfileId String
+  previousStatus  VendorProfileStatus?
+  newStatus       VendorProfileStatus
+  note            String?
+  changedById     String?
+  createdAt       DateTime             @default(now())
+
+  vendorProfile VendorProfile @relation(fields: [vendorProfileId], references: [id], onDelete: Cascade)
+  changedBy     User?         @relation("VendorVerificationActor", fields: [changedById], references: [id], onDelete: SetNull)
+
+  @@index([vendorProfileId, createdAt])
+  @@index([changedById, createdAt])
+}
+
 model VendorCategory {
   id          String  @id @default(uuid())
   name        String  @unique
@@ -1205,7 +1352,8 @@ model District {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  destinations Destination[]
+  destinations   Destination[]
+  vendorProfiles VendorProfile[]
 
   @@index([province])
 }

@@ -57,6 +57,54 @@ $ npm run test:e2e
 $ npm run test:cov
 ```
 
+## Vendor profile verification
+
+Apply the Prisma migrations before using the vendor verification endpoints.
+Authenticated vendors can:
+
+- Read and update `GET`/`PUT /vendor/profile`.
+- Load district choices with `GET /vendor/profile/options`.
+- Upload documents with `POST /vendor/profile/documents` as multipart form data
+  (`file` and `type` fields); PDF, JPEG, and PNG files up to 10 MB are accepted.
+- List documents with `GET /vendor/profile/documents` and delete one with
+  `DELETE /vendor/profile/documents/:documentId`.
+- Download a document with `GET /vendor/profile/documents/:documentId/file`.
+- Submit for review with `POST /vendor/profile/submit` and read status history
+  with `GET /vendor/profile/verification-history`.
+
+Admins can list profiles with `GET /admin/vendor-profiles` (optionally filtered
+by `status`), review profiles with `PATCH /admin/vendor-profiles/:profileId/review`,
+review documents with `PATCH /admin/vendor-documents/:documentId/review`, and
+download documents with `GET /admin/vendor-documents/:documentId/file`.
+Review requests use a `status` and, when requesting changes or rejecting, a
+required `note` (or `reviewNote` for documents). Status changes are recorded in
+verification history and create in-app notifications.
+
+Uploaded files are stored outside public routes in
+`vendor-document-storage` under the backend working directory by default. Set
+`VENDOR_DOCUMENTS_DIR` to a persistent private directory in deployed
+environments. Do not place this directory under a publicly served web root.
+
+## Vendor listing management
+
+Apply the `vendor_service_listings` migration before using these authenticated
+vendor endpoints:
+
+- `GET /vendor/listings` and `GET /vendor/listings/:listingId` list the current
+  vendor's own listings.
+- `POST /vendor/listings` creates a draft listing; `PATCH
+  /vendor/listings/:listingId` updates its title, description, or attributes.
+- `PATCH /vendor/listings/:listingId/status` activates, pauses, or archives a
+  listing. Activation requires an approved vendor profile, and archived
+  listings are terminal.
+
+Listing categories must be selected in the vendor's profile. Category-specific
+attributes are validated by the API: accommodation requires `propertyType` and
+`maxGuests`; restaurant requires `cuisineType`; transport requires
+`vehicleType` and `passengerCapacity`; activity requires `activityType` and
+`durationMinutes`; guide requires `languages` and `specialties`. Other
+category-specific attributes are optional.
+
 ## Deployment
 
 When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
