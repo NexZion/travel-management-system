@@ -22,7 +22,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={jakarta.variable}>
+    <html lang="en" data-scroll-behavior="smooth" className={jakarta.variable}>
       <body className="antialiased">{children}</body>
     </html>
   );
