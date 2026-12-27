@@ -127,6 +127,40 @@ button {
   border-radius: 24px;
 }
 
+.final-cta-button--primary,
+.final-cta-button--secondary {
+  border-radius: 16px;
+  color: #0ea5e9;
+  font-weight: 600;
+}
+
+.final-cta-button--primary {
+  border: 1px solid #0ea5e9;
+  background: #fff;
+}
+
+.final-cta-button--primary:hover {
+  background: #f0fdff;
+}
+
+.final-cta-button--primary:active {
+  background: #e0f2fe;
+}
+
+.final-cta-button--secondary {
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.102);
+  color: #fff;
+}
+
+.final-cta-button--secondary:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.final-cta-button--secondary:active {
+  background: rgba(255, 255, 255, 0.24);
+}
+
 .btn-primary {
   display: inline-flex;
   align-items: center;
@@ -171,6 +205,24 @@ button {
 @media (min-width: 1024px) {
   .landing-section {
     padding-block: 80px;
+  }
+
+  .final-cta__actions {
+    gap: 20px;
+  }
+
+  .final-cta-button--primary {
+    width: 244px;
+    height: 60px;
+    padding-inline: 24px;
+    font-size: 16px;
+  }
+
+  .final-cta-button--secondary {
+    width: 219px;
+    height: 60px;
+    padding-inline: 24px;
+    font-size: 16px;
   }
 }
 
