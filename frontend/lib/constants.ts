@@ -263,7 +263,19 @@ export const EXPERIENCES = [
 ] as const;
 
 export const TESTIMONIALS = [
-  { quote: "Planning our trip became incredibly easy. We discovered places we never knew existed.", name: "Sarah M.", initials: "SM" },
-  { quote: "The itinerary recommendations matched our budget perfectly.", name: "Nuwan P.", initials: "NP" },
-  { quote: "A genuinely glowing review.", name: "Ayesha R.", initials: "AR" },
+  {
+    quote: "Planning our trip became incredibly easy. We discovered places we never knew existed.",
+    name: "Sarah M.",
+    image: "/images/landing-testimonial-sarah.jpg",
+  },
+  {
+    quote: "The itinerary recommendations matched our budget perfectly.",
+    name: "Nuwan P.",
+    image: "/images/landing-testimonial-nuwan.jpg",
+  },
+  {
+    quote: "A genuinely glowing review.",
+    name: "Ayesha R.",
+    image: "/images/landing-testimonial-ayesha.jpg",
+  },
 ];

@@ -123,6 +123,10 @@ button {
   box-shadow: 0 5px 20px rgba(31, 76, 99, 0.025);
 }
 
+.landing-detail-card {
+  border-radius: 24px;
+}
+
 .btn-primary {
   display: inline-flex;
   align-items: center;
