@@ -1,51 +1,117 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
-import { PrismaService } from '../../database/prisma/prisma.service';
-import { RegisterDto } from './dto/register.dto';
-import { PasswordUtil } from './utils/password.util';
-import { TokenUtil } from './utils/token.util';
+import { Test, TestingModule } from '@nestjs/testing';
+import { AuthService } from './auth.service.ts';
+import { PrismaService } from '../../database/prisma/prisma.service.ts';
+import { TokenService } from './token.service.ts';
+import { AuditService } from '../../common/services/audit.service.ts';
+import { EmailUtil } from './utils/email.util.ts';
+import { PasswordUtil } from './utils/password.util.ts';
 
-@Injectable()
-export class AuthService {
-
-  constructor(private prisma: PrismaService) {}
-
-  async register(dto: RegisterDto) {
-
-    // 1. Check if user exists
-    const existingUser = await this.prisma.user.findUnique({
-      where: { email: dto.email },
-    });
-
-    if (existingUser) {
-      throw new BadRequestException('Email already exists');
-    }
-
-    // 2. Hash password
-    const hashedPassword = await PasswordUtil.hashPassword(dto.password);
-
-    // 3. Create user
-    const user = await this.prisma.user.create({
-      data: {
-        full_name: dto.full_name,
-        email: dto.email,
-        phone: dto.phone,
-        password: hashedPassword,
-      },
-    });
-
-    // 4. Create JWT
-    const token = TokenUtil.generateAccessToken(
-      {} as any, // temporary (we will fix JwtService injection next step)
-      {
-        sub: user.id,
-        email: user.email,
-      },
-    );
-
-    // 5. Return response
-    return {
-      user,
-      access_token: token,
+describe('AuthService', () => {
+  let service: AuthService;
+  let prisma: {
+    user: {
+      findUnique: jest.Mock;
+      create: jest.Mock;
     };
-  }
-}
+    role: {
+      upsert: jest.Mock;
+    };
+    emailVerification: {
+      create: jest.Mock;
+    };
+    refreshToken: {
+      create: jest.Mock;
+    };
+  };
+  let tokenService: {
+    generateAccessToken: jest.Mock;
+    generateRefreshToken: jest.Mock;
+  };
+  let auditService: {
+    log: jest.Mock;
+  };
+
+  beforeEach(async () => {
+    prisma = {
+      user: {
+        findUnique: jest.fn().mockResolvedValue(null),
+        create: jest.fn().mockResolvedValue({
+          id: 'user-id',
+          full_name: 'Test User',
+          email: 'test@example.com',
+          phone: '1234567890',
+        }),
+      },
+      role: {
+        upsert: jest.fn().mockResolvedValue({ id: 'user-role-id' }),
+      },
+      emailVerification: {
+        create: jest.fn().mockResolvedValue({}),
+      },
+      refreshToken: {
+        create: jest.fn().mockResolvedValue({}),
+      },
+    };
+    tokenService = {
+      generateAccessToken: jest.fn().mockReturnValue('access-token'),
+      generateRefreshToken: jest.fn().mockReturnValue('refresh-token'),
+    };
+    auditService = {
+      log: jest.fn().mockResolvedValue({}),
+    };
+    jest.spyOn(PasswordUtil, 'hashPassword').mockResolvedValue('hashed-password');
+    jest.spyOn(EmailUtil, 'sendVerificationEmail').mockImplementation(() => undefined);
+
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        AuthService,
+        { provide: PrismaService, useValue: prisma },
+        { provide: TokenService, useValue: tokenService },
+        { provide: AuditService, useValue: auditService },
+      ],
+    }).compile();
+
+    service = module.get<AuthService>(AuthService);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('should be defined', () => {
+    expect(service).toBeDefined();
+  });
+
+  it('creates the default role and assigns it when registering a user', async () => {
+    await service.register({
+      full_name: 'Test User',
+      email: 'test@example.com',
+      phone: '1234567890',
+      password: 'password123',
+    });
+
+    expect(prisma.role.upsert).toHaveBeenCalledWith({
+      where: { name: 'USER' },
+      update: {},
+      create: {
+        name: 'USER',
+        description: 'Default user role',
+      },
+    });
+    expect(prisma.user.create).toHaveBeenCalledWith({
+      data: {
+        full_name: 'Test User',
+        email: 'test@example.com',
+        phone: '1234567890',
+        password: 'hashed-password',
+        roles: {
+          create: {
+            role: {
+              connect: { id: 'user-role-id' },
+            },
+          },
+        },
+      },
+    });
+  });
+});
