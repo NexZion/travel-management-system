@@ -7,9 +7,6 @@ export class TokenUtil {
     payload: any,
   ) {
 
-    return jwtService.sign(payload, {
-      secret: process.env.JWT_SECRET,
-      expiresIn: '1d',
-    });
+    return jwtService.sign(payload);
   }
 }

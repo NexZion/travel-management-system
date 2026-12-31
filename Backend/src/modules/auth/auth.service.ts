@@ -5,8 +5,6 @@ import {
 } from '@nestjs/common';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
-import { JwtService } from '@nestjs/jwt';
-import { TokenUtil } from './utils/token.util';
 import { PrismaService } from 'src/database/prisma/prisma.service';
 import { PasswordUtil } from './utils/password.util';
 import { TokenService } from './token.service';
@@ -15,6 +13,7 @@ import { EmailUtil } from './utils/email.util';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { AuditService } from 'src/common/services/audit.service';
+import { JWT_REFRESH_EXPIRES_IN_SECONDS } from '../../config/jwt.config';
 
 @Injectable()
 export class AuthService {
@@ -76,7 +75,9 @@ export class AuthService {
       data: {
         token: refresh_token,
         userId: user.id,
-        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+        expiresAt: new Date(
+          Date.now() + JWT_REFRESH_EXPIRES_IN_SECONDS * 1000,
+        ),
       },
     });
 
@@ -100,16 +101,6 @@ export class AuthService {
   }
 
   async login(dto: LoginDto) {
-    // TEMPORARY DATABASE DEBUG
-    const dbInfo = await this.prisma.$queryRaw`
-    SELECT
-      current_database() AS database_name,
-      current_schema() AS schema_name,
-      inet_server_port() AS port
-  `;
-
-    console.log('BACKEND DATABASE:', dbInfo);
-
     // 1. Find user
     const user = await this.prisma.user.findUnique({
       where: {
@@ -121,11 +112,6 @@ export class AuthService {
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
     }
-
-    console.log('LOGIN DEBUG:', {
-      email: user.email,
-      is_verified: user.is_verified,
-    });
 
     if (!user.is_verified) {
       throw new UnauthorizedException('Please verify your email first');
@@ -150,7 +136,9 @@ export class AuthService {
       data: {
         token: refresh_token,
         userId: user.id,
-        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+        expiresAt: new Date(
+          Date.now() + JWT_REFRESH_EXPIRES_IN_SECONDS * 1000,
+        ),
       },
     });
 
@@ -177,13 +165,17 @@ export class AuthService {
       where: { token },
     });
 
-    if (!stored || stored.revoked) {
+    if (!stored || stored.revoked || stored.expiresAt <= new Date()) {
       throw new UnauthorizedException('Invalid refresh token');
     }
 
     const user = await this.prisma.user.findUnique({
       where: { id: stored.userId },
     });
+
+    if (!user) {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
 
     const access_token = this.tokenService.generateAccessToken(user);
 
@@ -246,8 +238,6 @@ export class AuthService {
         expiresAt: new Date(Date.now() + 60 * 60 * 1000),
       },
     });
-
-    console.log('RESET TOKEN:', token);
 
     return {
       message: 'Password reset link sent',
