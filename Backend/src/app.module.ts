@@ -32,6 +32,7 @@ import { PackageTypesModule } from './modules/package-types/package-types.module
 import { VendorPackagesModule } from './modules/vendor-packages/vendor-packages.module';
 import { PackageFieldsModule } from './modules/package-fields/package-fields.module';
 import { TravelerProfilesModule } from './modules/traveler-profiles/traveler-profiles.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
 @Module({
   imports: [
     ConfigModule.forRoot({ 
@@ -48,6 +49,7 @@ import { TravelerProfilesModule } from './modules/traveler-profiles/traveler-pro
     PrismaModule,
     AuthModule, 
     TravelerProfilesModule,
+    NotificationsModule,
     UsersModule, 
     PlacesModule,
     TripsModule,
