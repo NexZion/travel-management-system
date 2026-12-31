@@ -34,6 +34,7 @@ import { PackageFieldsModule } from './modules/package-fields/package-fields.mod
 import { TravelerProfilesModule } from './modules/traveler-profiles/traveler-profiles.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { ReportsModule } from './modules/reports/reports.module';
+import { AdminModule } from './modules/admin/admin.module';
 @Module({
   imports: [
     ConfigModule.forRoot({ 
@@ -52,6 +53,7 @@ import { ReportsModule } from './modules/reports/reports.module';
     TravelerProfilesModule,
     NotificationsModule,
     ReportsModule,
+    AdminModule,
     UsersModule, 
     PlacesModule,
     TripsModule,
