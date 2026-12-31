@@ -50,24 +50,17 @@ export class DestinationsService {
     const cacheKey =
         `destinations:${JSON.stringify(filters)}`;
 
-    const redis =
-        this.redisService.getClient();
-
-    const cached =
-        await redis.get(cacheKey);
-
-    if (cached) {
-
-        console.log(
-        'DESTINATIONS CACHE HIT',
-        );
-
-        return JSON.parse(cached);
+    try {
+      const redis = this.redisService.getClient();
+      if (redis?.isOpen) {
+        const cached = await redis.get(cacheKey);
+        if (cached) {
+          return JSON.parse(cached);
+        }
+      }
+    } catch {
+      // ignore redis read errors
     }
-
-    console.log(
-        'DESTINATIONS CACHE MISS',
-    );
 
     const destinations =
         await this.prisma.destination.findMany({
@@ -77,8 +70,10 @@ export class DestinationsService {
             isActive: true,
 
             ...(filters.categoryID && {
-            category: {
-                id: filters.categoryID,
+            categories: {
+                some: {
+                  categoryId: filters.categoryID,
+                },
             },
             }),
 
@@ -95,19 +90,28 @@ export class DestinationsService {
 
         },
 
+        include: {
+            district: true,
+        },
+
         orderBy: {
             name: 'asc',
         },
 
         });
 
-    await redis.set(
-        cacheKey,
-        JSON.stringify(destinations),
-        {
-        EX: 21600,
-        },
-    );
+    try {
+      const redis = this.redisService.getClient();
+      if (redis?.isOpen) {
+        await redis.set(
+          cacheKey,
+          JSON.stringify(destinations),
+          { EX: 21600 },
+        );
+      }
+    } catch {
+      // ignore redis write errors
+    }
 
     return destinations;
     }
@@ -174,36 +178,29 @@ export class DestinationsService {
     }
 
     async searchDestinations(filters: GetDestinationsDto) {
-        
-        const redis = this.redisService.getClient();
-
         const cacheKey =
             `destination-search:${JSON.stringify(filters)}`;
 
-        const cached =
-            await redis.get(cacheKey);
-
-        if (cached) {
-
-            console.log(
-            'SEARCH CACHE HIT',
-            );
-
-            return JSON.parse(cached);
+        try {
+          const redis = this.redisService.getClient();
+          if (redis?.isOpen) {
+            const cached = await redis.get(cacheKey);
+            if (cached) {
+              return JSON.parse(cached);
+            }
+          }
+        } catch {
+          // ignore redis read errors
         }
 
-        console.log(
-            'SEARCH CACHE MISS',
-        );
-        
         const {
             q,
             province,
             district,
             categoryID,
-            minRating = 0,
+            minRating,
             page = 1,
-            limit = 10,
+            limit = 50,
         } = filters;
 
         const data = await this.prisma.destination.findMany({
@@ -215,9 +212,11 @@ export class DestinationsService {
                     ...(province && { province }),
                 },
             }),
-            rating: {
-                gte: minRating,
-            },
+            ...(minRating !== undefined && minRating > 0 && {
+                rating: {
+                    gte: minRating,
+                },
+            }),
             ...(categoryID && {
                 categories: {
                     some: {
@@ -239,9 +238,9 @@ export class DestinationsService {
 
         let results = data;
 
-        // 🔍 1. Keyword scoring (IMPORTANT PART)
-        if (q) {
-            const query = q.toLowerCase();
+        // 🔍 1. Keyword scoring
+        if (q && q.trim()) {
+            const query = q.trim().toLowerCase();
 
             results = results
             .map((place) => {
@@ -249,8 +248,8 @@ export class DestinationsService {
 
                 if (place.name.toLowerCase() === query) score += 100;
                 if (place.name.toLowerCase().includes(query)) score += 70;
-                if (place.district.name.toLowerCase().includes(query)) score += 30;
-                if (place.district.province.toLowerCase().includes(query)) score += 20;
+                if (place.district?.name?.toLowerCase().includes(query)) score += 30;
+                if (place.district?.province?.toLowerCase().includes(query)) score += 20;
                 if ((place.description || '').toLowerCase().includes(query))
                 score += 10;
 
@@ -271,13 +270,18 @@ export class DestinationsService {
             data: paginated,
             };
 
-        await redis.set(
-        cacheKey,
-        JSON.stringify(response),
-        {
-            EX: 21600, // 6 hours
-        },
-        );
+        try {
+          const redis = this.redisService.getClient();
+          if (redis?.isOpen) {
+            await redis.set(
+              cacheKey,
+              JSON.stringify(response),
+              { EX: 21600 },
+            );
+          }
+        } catch {
+          // ignore redis write errors
+        }
 
         return response;
     }

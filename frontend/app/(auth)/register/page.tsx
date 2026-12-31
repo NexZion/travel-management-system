@@ -8,8 +8,8 @@ export default function RegisterPage() {
   return (
     <main className="flex min-h-screen w-full bg-white">
       <AuthBrandPanel
-        imageSrc="/images/auth-ella-bridge.jpg"
-        imageAlt="Nine Arch Bridge in Ella, Sri Lanka surrounded by lush green forest"
+        imageSrc="https://images.unsplash.com/photo-1586861635167-e5223aadc9fe?auto=format&fit=crop&w=1200&q=85"
+        imageAlt="Sunny beach and ocean along a tropical Sri Lankan coast"
         title="Plan Smarter. Explore Deeper."
         description="Join Xplore to craft personalized Sri Lankan itineraries, discover hidden gems, and travel effortlessly."
       />

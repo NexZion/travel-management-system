@@ -49,7 +49,17 @@ export default function LoginForm({ registered }: { registered: boolean }) {
       localStorage.setItem("refresh_token", response.data.refresh_token);
       localStorage.setItem("user", JSON.stringify(response.data.user));
 
-      router.push("/dashboard");
+      try {
+        const profileRes = await api.get("/traveler/profile");
+        if (profileRes.data && profileRes.data.onboardingCompleted === false) {
+          router.push("/app/onboarding");
+          return;
+        }
+      } catch {
+        // Fallback to /app if profile check fails
+      }
+
+      router.push("/app");
     } catch (err: unknown) {
       const message = extractApiError(err, "Invalid email or password.");
       setError(message);

@@ -2,9 +2,8 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
+import { json, urlencoded } from 'express';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
-import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard';
-import { APP_GUARD } from '@nestjs/core';
 
 async function bootstrap() {
   const config = new DocumentBuilder()
@@ -13,6 +12,8 @@ async function bootstrap() {
     .setVersion('1.0')
     .build();
   const app = await NestFactory.create(AppModule);
+  app.use(json({ limit: '4mb' }));
+  app.use(urlencoded({ extended: true, limit: '4mb' }));
   const document = SwaggerModule.createDocument(app, config);
 
   SwaggerModule.setup('api', app, document);

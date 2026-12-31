@@ -1,8 +1,8 @@
-
 import {
   Controller,
   Get,
   Put,
+  Post,
   Patch,
   Body,
   UseGuards,
@@ -13,21 +13,19 @@ import { UpdateTravelerProfileDto } from './dto/update-traveler-profile.dto';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
-@Controller('traveler-profiles')
+@Controller()
 @UseGuards(JwtAuthGuard)
 export class TravelerProfilesController {
   constructor(
     private readonly travelerProfilesService: TravelerProfilesService,
   ) {}
 
-  @Get('me')
+  @Get(['traveler/profile', 'traveler-profiles/me'])
   getMyProfile(@CurrentUser() user: any) {
-    return this.travelerProfilesService.getMyProfile(
-      user.id ?? user.sub,
-    );
+    return this.travelerProfilesService.getMyProfile(user.id ?? user.sub);
   }
 
-  @Put('me')
+  @Put(['traveler/profile', 'traveler-profiles/me'])
   updateMyProfile(
     @CurrentUser() user: any,
     @Body() dto: UpdateTravelerProfileDto,
@@ -38,11 +36,25 @@ export class TravelerProfilesController {
     );
   }
 
-  @Patch('me/onboarding')
-  completeOnboarding(@CurrentUser() user: any) {
+  @Post('traveler/onboarding/complete')
+  completeOnboardingPost(
+    @CurrentUser() user: any,
+    @Body() dto?: UpdateTravelerProfileDto,
+  ) {
     return this.travelerProfilesService.completeOnboarding(
       user.id ?? user.sub,
+      dto,
+    );
+  }
+
+  @Patch('traveler-profiles/me/onboarding')
+  completeOnboardingPatch(
+    @CurrentUser() user: any,
+    @Body() dto?: UpdateTravelerProfileDto,
+  ) {
+    return this.travelerProfilesService.completeOnboarding(
+      user.id ?? user.sub,
+      dto,
     );
   }
 }
-
