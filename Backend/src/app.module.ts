@@ -33,6 +33,7 @@ import { VendorPackagesModule } from './modules/vendor-packages/vendor-packages.
 import { PackageFieldsModule } from './modules/package-fields/package-fields.module';
 import { TravelerProfilesModule } from './modules/traveler-profiles/traveler-profiles.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
+import { ReportsModule } from './modules/reports/reports.module';
 @Module({
   imports: [
     ConfigModule.forRoot({ 
@@ -50,6 +51,7 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
     AuthModule, 
     TravelerProfilesModule,
     NotificationsModule,
+    ReportsModule,
     UsersModule, 
     PlacesModule,
     TripsModule,
