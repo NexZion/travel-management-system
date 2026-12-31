@@ -11,9 +11,10 @@ export default function UserHeader() {
   const navLinks = [
     { label: "Dashboard", href: "/dashboard" },
     { label: "Trips", href: "/trips" },
+    { label: "My trips", href: "/my-trips" },
     { label: "Places", href: "/places" },
     { label: "Vendors", href: "/vendors" },
-    { label: "Experiences", href: "#" },
+    { label: "Services", href: "/services" },
     { label: "Saved", href: "#" },
   ];
 
