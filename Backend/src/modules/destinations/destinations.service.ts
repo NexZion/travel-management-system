@@ -77,8 +77,10 @@ export class DestinationsService {
             isActive: true,
 
             ...(filters.categoryID && {
-            category: {
-                id: filters.categoryID,
+            categories: {
+                some: {
+                    categoryId: filters.categoryID,
+                },
             },
             }),
 

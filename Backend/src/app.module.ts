@@ -16,8 +16,6 @@ import { APP_GUARD } from '@nestjs/core/constants';
 import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard';
 import { RolesGuard } from './modules/auth/guards/roles.guard';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
-import { DestinationsService } from './modules/destinations/destinations.service';
-import { DestinationsController } from './modules/destinations/destinations.controller';
 import { DestinationsModule } from './modules/destinations/destinations.module';
 import { TravelStylesModule } from './modules/travel-styles/travel-styles.module';
 import { VibesService } from './modules/vibes/vibes.service';
@@ -61,7 +59,7 @@ import { TravelerProfilesModule } from './modules/traveler-profiles/traveler-pro
       },
     }), QueuesModule, DestinationsModule, TravelStylesModule, VibesModule, DestinationCategoriesModule, VendorCategoriesModule, FieldSetsModule, FieldsModule, VendorsModule, PackageTypesModule, VendorPackagesModule, PackageFieldsModule
   ],
-  controllers: [AppController, DestinationsController],
+  controllers: [AppController],
   providers: [AppService, RolesGuard,{
     provide: APP_GUARD,
     useClass: JwtAuthGuard,
@@ -70,7 +68,6 @@ import { TravelerProfilesModule } from './modules/traveler-profiles/traveler-pro
     provide: APP_GUARD,
     useClass: ThrottlerGuard,
   },
-  DestinationsService,
   VibesService,
   
 ],
