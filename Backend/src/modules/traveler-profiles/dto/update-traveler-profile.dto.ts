@@ -5,7 +5,9 @@ import {
   IsArray,
   IsObject,
   IsDateString,
+  IsNotEmpty,
   MaxLength,
+  Matches,
 } from 'class-validator';
 
 export class UpdateTravelerProfileDto {
@@ -42,11 +44,13 @@ export class UpdateTravelerProfileDto {
 
   @IsOptional()
   @IsString()
+  @IsNotEmpty()
   @MaxLength(150)
   emergencyContactName?: string;
 
   @IsOptional()
   @IsString()
+  @Matches(/^\+?\d{7,15}$/)
   @MaxLength(20)
   emergencyContactPhone?: string;
 }
