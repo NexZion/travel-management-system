@@ -132,6 +132,36 @@ export class DestinationsService {
     return destination;
     }
 
+    async findByIdOrPlaceId(id: string) {
+
+    const destination =
+        await this.prisma.destination.findFirst({
+        where: {
+            OR: [
+                { id },
+                { placeId: id },
+            ],
+        },
+        include: {
+            district: true,
+            categories: {
+                include: {
+                    category: true,
+                },
+            },
+            images: true,
+        },
+        });
+
+    if (!destination) {
+        throw new NotFoundException(
+        'Destination not found',
+        );
+    }
+
+    return destination;
+    }
+
     async nearby(
     lat: number,
     lng: number,
@@ -217,9 +247,11 @@ export class DestinationsService {
                     ...(province && { province }),
                 },
             }),
-            rating: {
-                gte: minRating,
-            },
+            ...(minRating > 0 && {
+                rating: {
+                    gte: minRating,
+                },
+            }),
             ...(categoryID && {
                 categories: {
                     some: {
@@ -236,6 +268,7 @@ export class DestinationsService {
                     category: true,
                 },
                 },
+                images: true,
             },
         });
 

@@ -11,5 +11,6 @@ import { RedisModule } from 'src/redis/redis.module';
   ],
   controllers: [DestinationsController],
   providers: [DestinationsService],
+  exports: [DestinationsService],
 })
 export class DestinationsModule {}

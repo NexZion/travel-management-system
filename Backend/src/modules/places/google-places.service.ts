@@ -2,11 +2,31 @@ import { Injectable } from '@nestjs/common';
 import * as fs from 'fs';
 import * as path from 'path';
 import { PrismaService } from 'src/database/prisma/prisma.service';
+import { DestinationsService } from '../destinations/destinations.service';
+import { GetDestinationsDto } from '../destinations/dto/get-destinations.dto';
+
+interface PlaceRecord {
+  id: string;
+  placeId: string | null;
+  name: string;
+  district: { name: string; province: string };
+  categories: { category: { name: string } }[];
+  description: string | null;
+  rating: number | null;
+  reviewCount: number | null;
+  latitude: number;
+  longitude: number;
+  address: string | null;
+  images: { url: string }[];
+}
 
 @Injectable()
 export class GooglePlacesService {
 
-  constructor( private readonly prisma: PrismaService,) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly destinationsService: DestinationsService,
+  ) {}
 
   private loadMockData() {
     const filePath = path.join(
@@ -18,21 +38,45 @@ export class GooglePlacesService {
     return JSON.parse(rawData);
   }
 
-  async searchPlaces(query: string) {
-    const data = this.loadMockData();
+  async listPlaces(filters: GetDestinationsDto) {
+    const result =
+      await this.destinationsService.searchDestinations(filters);
 
-    if (!query) return data;
-
-    return data.filter((place) =>
-      place.name.toLowerCase().includes(query.toLowerCase()) ||
-      place.district.toLowerCase().includes(query.toLowerCase()) ||
-      place.province.toLowerCase().includes(query.toLowerCase()),
-    );
+    return {
+      ...result,
+      data: result.data.map((place) => this.toPlaceResponse(place)),
+    };
   }
 
-  async getPlaceById(placeId: string) {
-    const data = this.loadMockData();
-    return data.find((p) => p.place_id === placeId);
+  async searchPlaces(filters: GetDestinationsDto) {
+    const result =
+      await this.destinationsService.searchDestinations(filters);
+
+    return result.data.map((place) => this.toPlaceResponse(place));
+  }
+
+  async getPlaceById(id: string) {
+    const place =
+      await this.destinationsService.findByIdOrPlaceId(id);
+
+    return this.toPlaceResponse(place);
+  }
+
+  private toPlaceResponse(place: PlaceRecord) {
+    return {
+      place_id: place.placeId ?? place.id,
+      name: place.name,
+      district: place.district.name,
+      province: place.district.province,
+      categories: place.categories.map(({ category }) => category.name),
+      description: place.description,
+      rating: place.rating,
+      reviewCount: place.reviewCount,
+      latitude: place.latitude,
+      longitude: place.longitude,
+      address: place.address,
+      images: place.images.map(({ url }) => url),
+    };
   }
 
   async importPlaces() {
