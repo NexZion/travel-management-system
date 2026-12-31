@@ -27,7 +27,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
       }),
     PrismaModule
   ],
-  exports: [JwtModule, JwtAuthGuard],
+  exports: [JwtModule, JwtAuthGuard, RolesGuard, PermissionsGuard],
   controllers: [AuthController],
   providers: [AuthService, TokenService, JwtAuthGuard, RolesGuard, PermissionsGuard, AuditService],
 })

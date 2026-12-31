@@ -14,7 +14,7 @@ import { envValidationSchema } from './config/env.validation';
 import { PrismaModule } from './database/prisma/prisma.module';
 import { APP_GUARD } from '@nestjs/core/constants';
 import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard';
-import { RolesGuard } from './modules/auth/guards/roles.guard';
+import { PermissionsGuard } from './modules/auth/guards/permissions.guard';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { DestinationsModule } from './modules/destinations/destinations.module';
 import { TravelStylesModule } from './modules/travel-styles/travel-styles.module';
@@ -60,9 +60,13 @@ import { TravelerProfilesModule } from './modules/traveler-profiles/traveler-pro
     }), QueuesModule, DestinationsModule, TravelStylesModule, VibesModule, DestinationCategoriesModule, VendorCategoriesModule, FieldSetsModule, FieldsModule, VendorsModule, PackageTypesModule, VendorPackagesModule, PackageFieldsModule
   ],
   controllers: [AppController],
-  providers: [AppService, RolesGuard,{
+  providers: [AppService,{
     provide: APP_GUARD,
     useClass: JwtAuthGuard,
+  },
+  {
+    provide: APP_GUARD,
+    useClass: PermissionsGuard,
   },
   { 
     provide: APP_GUARD,
