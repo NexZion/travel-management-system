@@ -3,10 +3,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 export default function AuthTabs() {
   const pathname = usePathname();
   const isLogin = pathname === "/login";
+  const t = useTranslations("auth.tabs");
 
   return (
     <div className="flex w-full items-center gap-6">
@@ -20,7 +22,7 @@ export default function AuthTabs() {
             : "text-slate-400 hover:text-slate-700",
         ].join(" ")}
       >
-        Sign In
+        {t("signIn")}
       </Link>
 
       <Link
@@ -33,7 +35,7 @@ export default function AuthTabs() {
             : "text-slate-400 hover:text-slate-700",
         ].join(" ")}
       >
-        Sign Up
+        {t("signUp")}
       </Link>
     </div>
   );

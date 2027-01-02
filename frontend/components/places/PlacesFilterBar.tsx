@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import {
   Search,
   MapPin,
@@ -13,13 +14,14 @@ import PlanTripButton from "@/components/ui/PlanTripButton";
 
 export default function PlacesFilterBar() {
   const [activeTab, setActiveTab] = useState("all");
+  const t = useTranslations("places");
 
   const tabs = [
-    { id: "all", label: "All places" },
-    { id: "nature", label: "Nature & trails" },
-    { id: "beaches", label: "Beaches" },
-    { id: "heritage", label: "Heritage" },
-    { id: "wildlife", label: "Wildlife" },
+    { id: "all", label: t("allPlaces") },
+    { id: "nature", label: t("nature") },
+    { id: "beaches", label: t("beaches") },
+    { id: "heritage", label: t("heritage") },
+    { id: "wildlife", label: t("wildlife") },
   ];
 
   return (
@@ -28,13 +30,13 @@ export default function PlacesFilterBar() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <span className="text-[11px] font-bold tracking-wider text-sky-500 uppercase">
-            YOUR TRAVEL SPACE
+            {t("headerLabel")}
           </span>
           <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 mt-0.5 tracking-tight">
-            A whole island of places to fall for.
+            {t("headerTitle")}
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 font-medium mt-1">
-            Find your next little escape, revisit a favorite, and make it part of your journey.
+            {t("headerDescription")}
           </p>
         </div>
 
@@ -51,7 +53,8 @@ export default function PlacesFilterBar() {
           <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none stroke-[1.8]" />
           <input
             type="text"
-            placeholder="Search by place name, town or district"
+            placeholder={t("search")}
+            aria-label={t("search")}
             className="w-full h-11 bg-white border border-sky-100 rounded-2xl pl-11 pr-4 text-xs font-medium text-slate-700 placeholder:text-slate-400 shadow-2xs focus:outline-none focus:ring-1 focus:ring-sky-400 focus:border-sky-300 transition"
           />
         </div>
@@ -61,21 +64,21 @@ export default function PlacesFilterBar() {
           {/* Region Filter */}
           <button className="h-11 flex items-center gap-2 bg-white border border-sky-100 hover:bg-slate-50 rounded-2xl px-4 shadow-2xs transition cursor-pointer">
             <MapPin className="w-3.5 h-3.5 text-slate-600 shrink-0 stroke-[2]" />
-            <span className="text-xs font-bold text-slate-700">All regions</span>
+            <span className="text-xs font-bold text-slate-700">{t("allRegions")}</span>
             <ChevronDown className="w-3 h-3 text-slate-400 ml-0.5 stroke-[2.2]" />
           </button>
 
           {/* Entry Fee Filter */}
           <button className="h-11 flex items-center gap-2 bg-white border border-sky-100 hover:bg-slate-50 rounded-2xl px-4 shadow-2xs transition cursor-pointer">
             <CreditCard className="w-3.5 h-3.5 text-slate-600 shrink-0 stroke-[2]" />
-            <span className="text-xs font-bold text-slate-700">Any entry fee</span>
+            <span className="text-xs font-bold text-slate-700">{t("anyEntryFee")}</span>
             <ChevronDown className="w-3 h-3 text-slate-400 ml-0.5 stroke-[2.2]" />
           </button>
 
           {/* More Filters */}
           <button className="h-11 flex items-center gap-2 bg-white border border-sky-100 hover:bg-slate-50 rounded-2xl px-4 shadow-2xs transition cursor-pointer">
             <SlidersHorizontal className="w-3.5 h-3.5 text-slate-600 shrink-0 stroke-[2]" />
-            <span className="text-xs font-bold text-slate-700">More filters</span>
+            <span className="text-xs font-bold text-slate-700">{t("moreFilters")}</span>
             <ChevronDown className="w-3 h-3 text-slate-400 ml-0.5 stroke-[2.2]" />
           </button>
         </div>
@@ -113,11 +116,11 @@ export default function PlacesFilterBar() {
 
         {/* Your visits filter dropdown */}
         <div className="flex items-center gap-2 self-start sm:self-auto">
-          <span className="text-[11px] font-medium text-slate-400">Your visits</span>
+          <span className="text-[11px] font-medium text-slate-400">{t("visits")}</span>
           <button className="h-9 flex items-center gap-2 bg-white border border-sky-100 hover:bg-slate-50 rounded-xl px-3 shadow-2xs transition cursor-pointer">
             <CheckCircle2 className="w-3.5 h-3.5 text-slate-600 stroke-[2]" />
             <span className="text-[11px] font-bold text-slate-700">
-              Visited & not yet visited
+              {t("visitedFilter")}
             </span>
             <ChevronDown className="w-3 h-3 text-slate-400 stroke-[2.2]" />
           </button>

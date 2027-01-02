@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { FiEye, FiEyeOff, FiLock } from "react-icons/fi";
 
 type PasswordInputProps = {
@@ -19,7 +20,7 @@ type PasswordInputProps = {
 export default function PasswordInput({
   label,
   name = "password",
-  placeholder = "Enter your password",
+  placeholder,
   required = true,
   autoComplete = "current-password",
   error,
@@ -28,6 +29,7 @@ export default function PasswordInput({
   onChange,
 }: PasswordInputProps) {
   const [showPassword, setShowPassword] = useState(false);
+  const t = useTranslations("auth.common");
 
   return (
     <div className="w-full space-y-2">
@@ -62,7 +64,7 @@ export default function PasswordInput({
           type={showPassword ? "text" : "password"}
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          placeholder={placeholder}
+          placeholder={placeholder ?? t("passwordPlaceholder")}
           required={required}
           autoComplete={autoComplete}
           aria-invalid={Boolean(error)}
@@ -73,7 +75,7 @@ export default function PasswordInput({
         <button
           type="button"
           onClick={() => setShowPassword((current) => !current)}
-          aria-label={showPassword ? "Hide password" : "Show password"}
+          aria-label={showPassword ? t("hidePassword") : t("showPassword")}
           className="shrink-0 rounded-md p-1 text-slate-400 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
         >
           {showPassword ? <FiEyeOff size={18} /> : <FiEye size={18} />}

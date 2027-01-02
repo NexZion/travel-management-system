@@ -2,6 +2,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import Checkbox from "@/components/ui/Checkbox";
 
 type AuthOptionsRowProps = {
@@ -15,12 +16,14 @@ export default function AuthOptionsRow({
   onRememberMeChange,
   showRememberMe = true,
 }: AuthOptionsRowProps) {
+  const t = useTranslations("auth.common");
+
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       {showRememberMe ? (
         <Checkbox
           name="rememberMe"
-          label="Remember me"
+          label={t("remember")}
           checked={rememberMe}
           onChange={(event) =>
             onRememberMeChange?.(event.target.checked)
@@ -34,7 +37,7 @@ export default function AuthOptionsRow({
         href="/forgot-password"
         className="text-xs font-medium text-sky-500 transition-colors hover:text-sky-600"
       >
-        Forgot Password?
+        {t("forgot")}
       </Link>
     </div>
   );

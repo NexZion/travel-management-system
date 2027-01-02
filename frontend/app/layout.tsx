@@ -1,6 +1,12 @@
 
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import {
+  Noto_Sans_Sinhala,
+  Noto_Sans_Tamil,
+  Plus_Jakarta_Sans,
+} from "next/font/google";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
+import { NextIntlClientProvider } from "next-intl";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -10,20 +16,46 @@ const jakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "Xplore | Explore Sri Lanka Your Way",
-  description:
-    "Discover Sri Lankan destinations, authentic experiences, trusted local vendors, and personalized travel plans with Xplore.",
-};
+const sinhala = Noto_Sans_Sinhala({
+  variable: "--font-sinhala",
+  subsets: ["sinhala"],
+  weight: ["400", "500", "700"],
+  display: "swap",
+});
 
-export default function RootLayout({
+const tamil = Noto_Sans_Tamil({
+  variable: "--font-tamil",
+  subsets: ["tamil"],
+  weight: ["400", "500", "700"],
+  display: "swap",
+});
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("metadata");
+  return {
+    title: t("title"),
+    description: t("description"),
+  };
+}
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const [locale, messages] = await Promise.all([getLocale(), getMessages()]);
+
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={jakarta.variable}>
-      <body className="antialiased">{children}</body>
+    <html
+      lang={locale}
+      data-scroll-behavior="smooth"
+      className={`${jakarta.variable} ${sinhala.variable} ${tamil.variable}`}
+    >
+      <body className="antialiased">
+        <NextIntlClientProvider messages={messages}>
+          {children}
+        </NextIntlClientProvider>
+      </body>
     </html>
   );
 }

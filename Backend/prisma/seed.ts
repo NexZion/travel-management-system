@@ -3,6 +3,7 @@ import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { Pool } from 'pg';
 import * as bcrypt from 'bcrypt';
+import { seedEmergencyReferenceData } from '../src/modules/emergency-contacts/emergency-contacts.seeder';
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
@@ -45,6 +46,8 @@ async function main() {
     ],
     skipDuplicates: true,
   });
+
+  await seedEmergencyReferenceData(prisma);
 }
 
 main()

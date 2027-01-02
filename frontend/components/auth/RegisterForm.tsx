@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import api, { extractApiError } from "@/lib/api";
 
 import { useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
 import { FiArrowRight } from "react-icons/fi";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -11,6 +12,8 @@ import PasswordInput from "@/components/auth/PasswordInput";
 import SocialLoginButtons from "@/components/auth/SocialLoginButtons";
 
 export default function RegisterForm() {
+  const t = useTranslations("auth.register");
+  const common = useTranslations("auth.common");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -25,27 +28,27 @@ export default function RegisterForm() {
     setError("");
 
     if (fullName.trim().length < 3) {
-      setError("Full name must be at least 3 characters.");
+      setError(t("fullNameShort"));
       return;
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setError("Please enter a valid email address.");
+      setError(t("invalidEmail"));
       return;
     }
 
     if (!phone.trim()) {
-      setError("Please enter your phone number.");
+      setError(t("phoneRequired"));
       return;
     }
 
     if (password.length < 8) {
-      setError("Password must be at least 8 characters.");
+      setError(t("passwordShort"));
       return;
     }
 
     if (password !== confirmPassword) {
-      setError("Passwords do not match.");
+      setError(t("passwordMismatch"));
       return;
     }
 
@@ -60,7 +63,7 @@ export default function RegisterForm() {
 
       router.push("/login?registered=1");
     } catch (err: unknown) {
-      setError(extractApiError(err, "Registration failed. Please try again."));
+      setError(extractApiError(err, t("failed")));
     } finally {
       setIsLoading(false);
     }
@@ -72,7 +75,8 @@ export default function RegisterForm() {
         name="full_name"
         type="text"
         autoComplete="name"
-        placeholder="Full Name"
+        placeholder={t("fullName")}
+        aria-label={t("fullName")}
         value={fullName}
         onChange={(event) => setFullName(event.target.value)}
         required
@@ -83,7 +87,8 @@ export default function RegisterForm() {
         inputMode="email"
         type="email"
         autoComplete="email"
-        placeholder="Email Address"
+        placeholder={t("email")}
+        aria-label={t("email")}
         value={email}
         onChange={(event) => setEmail(event.target.value)}
         required
@@ -94,7 +99,8 @@ export default function RegisterForm() {
         inputMode="tel"
         type="tel"
         autoComplete="tel"
-        placeholder="Phone Number"
+        placeholder={t("phone")}
+        aria-label={t("phone")}
         value={phone}
         onChange={(event) => setPhone(event.target.value)}
         required
@@ -102,7 +108,7 @@ export default function RegisterForm() {
 
       <PasswordInput
         name="password"
-        placeholder="Password (min 8 characters)"
+        placeholder={t("password")}
         autoComplete="new-password"
         showLeftIcon={false}
         value={password}
@@ -112,7 +118,7 @@ export default function RegisterForm() {
 
       <PasswordInput
         name="confirmPassword"
-        placeholder="Confirm Password"
+        placeholder={t("confirmPassword")}
         autoComplete="new-password"
         showLeftIcon={false}
         value={confirmPassword}
@@ -134,20 +140,20 @@ export default function RegisterForm() {
         className="gap-2"
       >
         <span>
-          {isLoading ? "Creating Account..." : "Create Xplore Account"}
+          {isLoading ? t("creating") : t("createAccount")}
         </span>
         <FiArrowRight size={17} aria-hidden="true" />
       </Button>
 
       <div className="pt-2 text-center">
         <span className="text-[11px] font-medium tracking-wider text-slate-400">
-          OR CONTINUE WITH
+          {common("orContinue")}
         </span>
       </div>
 
       <SocialLoginButtons
-        onGoogleClick={() => setError("Google sign-up is not connected yet.")}
-        onAppleClick={() => setError("Apple sign-up is not connected yet.")}
+        onGoogleClick={() => setError(t("googleUnavailable"))}
+        onAppleClick={() => setError(t("appleUnavailable"))}
       />
     </form>
   );

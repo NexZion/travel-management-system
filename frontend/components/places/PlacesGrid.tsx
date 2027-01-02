@@ -10,8 +10,10 @@ import {
   CheckCircle2,
   Navigation,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 export default function PlacesGrid() {
+  const t = useTranslations("places");
   const places = [
     {
       title: "Ella",
@@ -99,10 +101,10 @@ export default function PlacesGrid() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
         <div>
           <h2 className="text-lg font-bold text-slate-900 tracking-tight">
-            Find a place that feels like you.
+            {t("gridTitle")}
           </h2>
           <p className="text-[11px] text-slate-400 font-medium mt-0.5">
-            Showing 6 of 48 places · a little inspiration for your next journey
+            {t("count", { visible: 6, total: 48 })}
           </p>
         </div>
 
@@ -110,13 +112,13 @@ export default function PlacesGrid() {
         <div className="flex items-center gap-3">
           <button className="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 hover:text-slate-900 transition cursor-pointer">
             <ArrowDownWideNarrow className="w-3.5 h-3.5 text-slate-500 stroke-[2]" />
-            <span>Sort: Recommended</span>
+            <span>{t("sort")}</span>
             <ChevronDown className="w-3 h-3 text-slate-400 stroke-[2.2]" />
           </button>
 
           <button className="h-8.5 flex items-center gap-1.5 bg-white border border-sky-100 hover:bg-sky-50/60 rounded-xl px-3 shadow-2xs transition cursor-pointer">
             <Map className="w-3.5 h-3.5 text-sky-600 stroke-[2]" />
-            <span className="text-[11px] font-bold text-sky-600">Map view</span>
+            <span className="text-[11px] font-bold text-sky-600">{t("mapView")}</span>
           </button>
         </div>
       </div>
@@ -141,12 +143,12 @@ export default function PlacesGrid() {
                 {place.visited ? (
                   <>
                     <CheckCircle2 className="w-3 h-3 text-emerald-600 stroke-[2.2]" />
-                    <span className="text-[10px] font-bold text-emerald-700">Visited</span>
+                    <span className="text-[10px] font-bold text-emerald-700">{t("visited")}</span>
                   </>
                 ) : (
                   <>
                     <Navigation className="w-3 h-3 text-sky-500 fill-sky-500" />
-                    <span className="text-[10px] font-bold text-sky-700">Not yet visited</span>
+                    <span className="text-[10px] font-bold text-sky-700">{t("notVisited")}</span>
                   </>
                 )}
               </div>
@@ -189,7 +191,7 @@ export default function PlacesGrid() {
                 <div className="bg-sky-50/50 border border-sky-100/60 rounded-xl p-3 flex items-center justify-between mt-3">
                   <div>
                     <span className="text-slate-400 text-[9.5px] block font-normal">
-                      Time to explore
+                      {t("timeToExplore")}
                     </span>
                     <span className="font-bold text-slate-800 text-xs">
                       {place.timeToExplore}
@@ -197,7 +199,7 @@ export default function PlacesGrid() {
                   </div>
                   <div className="text-right">
                     <span className="text-slate-400 text-[9.5px] block font-normal">
-                      Entry
+                      {t("entry")}
                     </span>
                     <span className="font-bold text-slate-800 text-xs">
                       {place.entry}
@@ -216,13 +218,13 @@ export default function PlacesGrid() {
                 {/* Add to trip button */}
                 <button className="flex items-center gap-1.5 bg-sky-500 hover:bg-sky-600 px-3.5 py-1.5 rounded-xl shadow-xs transition cursor-pointer">
                   <Plus className="w-3.5 h-3.5 stroke-[2.5] text-white" />
-                  <span className="text-xs font-bold text-white">Add to trip</span>
+                  <span className="text-xs font-bold text-white">{t("addToTrip")}</span>
                 </button>
 
                 {/* View details link */}
                 <button className="flex items-center gap-1 group text-sky-600 hover:text-sky-700 transition cursor-pointer">
                   <span className="text-xs font-bold text-sky-600 group-hover:text-sky-700">
-                    View details
+                    {t("viewDetails")}
                   </span>
                   <ArrowRight className="w-3.5 h-3.5 stroke-[2.5] text-sky-600 group-hover:text-sky-700" />
                 </button>
@@ -239,18 +241,18 @@ export default function PlacesGrid() {
         <div className="flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-sky-500 stroke-[2] shrink-0" />
           <span className="text-xs font-medium text-slate-500">
-            A place you love? Add it to a trip or save it for another day.
+            {t("inspiration")}
           </span>
         </div>
 
         {/* Pagination Controls */}
         <div className="flex items-center gap-3">
-          <span className="text-[11px] font-medium text-slate-400">Page 1 of 8</span>
+          <span className="text-[11px] font-medium text-slate-400">{t("page", { page: 1, total: 8 })}</span>
           <span className="w-6.5 h-6.5 rounded-lg bg-sky-100/80 text-sky-700 font-bold text-xs flex items-center justify-center">
             1
           </span>
           <button className="flex items-center gap-1 bg-white border border-sky-100 hover:bg-slate-50 px-3 py-1 rounded-xl shadow-2xs transition cursor-pointer">
-            <span className="text-xs font-bold text-slate-700">Next</span>
+            <span className="text-xs font-bold text-slate-700">{t("next")}</span>
             <ArrowRight className="w-3 h-3 stroke-[2.2] text-slate-600" />
           </button>
         </div>

@@ -9,7 +9,7 @@
   --color-bg: var(--page-bg);
   --color-line: var(--border);
   --color-ink: var(--heading);
-  --font-sans: var(--font-jakarta);
+  --font-sans: var(--font-jakarta), var(--font-sinhala), var(--font-tamil), sans-serif;
 }
 
 :root {
@@ -35,7 +35,15 @@ body {
   margin: 0;
   background: var(--page-bg);
   color: var(--heading);
-  font-family: var(--font-jakarta), Arial, sans-serif;
+  font-family:
+    var(--font-jakarta),
+    var(--font-sinhala),
+    var(--font-tamil),
+    "Nirmala UI",
+    "Iskoola Pota",
+    "Latha",
+    Arial,
+    sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 

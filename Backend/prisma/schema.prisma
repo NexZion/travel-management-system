@@ -1354,8 +1354,29 @@ model District {
 
   destinations   Destination[]
   vendorProfiles VendorProfile[]
+  emergencyContacts EmergencyContact[]
 
   @@index([province])
+}
+
+model EmergencyContact {
+  id         String   @id @default(uuid())
+  districtId String?  @map("district_id")
+  type       String
+  name       String
+  phone      String
+  address    String?
+  latitude   Float?
+  longitude  Float?
+  is24h      Boolean  @default(false) @map("is_24h")
+  sortOrder  Int      @default(0) @map("sort_order")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  district District? @relation(fields: [districtId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([districtId, sortOrder], map: "emergency_contacts_district_sort_idx")
+  @@map("emergency_contacts")
 }
 
 model TripDay {

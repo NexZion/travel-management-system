@@ -1,17 +1,20 @@
+import { getTranslations } from "next-intl/server";
 import AuthBrandPanel from "@/components/auth/AuthBrandPanel";
 import AuthBrandHeader from "@/components/auth/AuthBrandHeader";
 import AuthTabs from "@/components/auth/AuthTabs";
 import AuthFormPanel from "@/components/auth/AuthFormPanel";
 import RegisterForm from "@/components/auth/RegisterForm";
 
-export default function RegisterPage() {
+export default async function RegisterPage() {
+  const t = await getTranslations("auth.brand");
+
   return (
     <main className="flex min-h-screen w-full bg-white">
       <AuthBrandPanel
         imageSrc="/images/auth-ella-bridge.jpg"
-        imageAlt="Nine Arch Bridge in Ella, Sri Lanka surrounded by lush green forest"
-        title="Plan Smarter. Explore Deeper."
-        description="Join Xplore to craft personalized Sri Lankan itineraries, discover hidden gems, and travel effortlessly."
+        imageAlt={t("registerAlt")}
+        title={t("registerTitle")}
+        description={t("registerDescription")}
       />
 
       <AuthFormPanel>

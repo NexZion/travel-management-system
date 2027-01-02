@@ -3,19 +3,22 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bell, LogOut } from "lucide-react";
+import { useTranslations } from "next-intl";
+import LanguageSwitcher from "@/components/i18n/LanguageSwitcher";
 
 export default function UserHeader() {
   // Current active URL path (e.g. "/dashboard" or "/trips")
   const pathname = usePathname();
+  const t = useTranslations("userNavigation");
 
   const navLinks = [
-    { label: "Dashboard", href: "/dashboard" },
-    { label: "Trips", href: "/trips" },
-    { label: "My trips", href: "/my-trips" },
-    { label: "Places", href: "/places" },
-    { label: "Vendors", href: "/vendors" },
-    { label: "Services", href: "/services" },
-    { label: "Saved", href: "#" },
+    { label: t("dashboard"), href: "/dashboard" },
+    { label: t("trips"), href: "/trips" },
+    { label: t("myTrips"), href: "/my-trips" },
+    { label: t("places"), href: "/places" },
+    { label: t("vendors"), href: "/vendors" },
+    { label: t("services"), href: "/services" },
+    { label: t("saved"), href: "#" },
   ];
 
   return (
@@ -34,7 +37,7 @@ export default function UserHeader() {
           </Link>
 
           {/* Dynamic Navigation Links */}
-          <nav className="hidden md:flex items-center space-x-8">
+          <nav aria-label={t("label")} className="hidden md:flex items-center space-x-8">
             {navLinks.map((link) => {
               const isActive = pathname === link.href;
 
@@ -64,6 +67,7 @@ export default function UserHeader() {
 
           {/* User Profile & Actions */}
           <div className="flex items-center gap-4">
+            <LanguageSwitcher />
             {/* Notification Bell */}
             <button className="w-10 h-10 rounded-full border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50 transition cursor-pointer">
               <Bell className="w-4 h-4 stroke-[2]" />
@@ -80,9 +84,7 @@ export default function UserHeader() {
                 <p className="text-sm font-bold text-slate-800 leading-tight">
                   Amaya Perera
                 </p>
-                <p className="text-xs font-medium text-slate-400">
-                  Explorer
-                </p>
+                <p className="text-xs font-medium text-slate-400">{t("explorer")}</p>
               </div>
             </div>
 
@@ -90,7 +92,7 @@ export default function UserHeader() {
             <button className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 transition ml-2 cursor-pointer">
               <LogOut className="w-3.5 h-3.5 stroke-[2] text-slate-600" />
               <span className="text-xs font-bold text-slate-600">
-                Logout
+                {t("logout")}
               </span>
             </button>
           </div>

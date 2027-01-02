@@ -11,10 +11,15 @@ export default async function LoginPage({
   searchParams: Promise<{ registered?: string }>;
 }) {
   const { registered } = await searchParams;
+  const t = await getTranslations("auth.brand");
 
   return (
     <main className="flex min-h-screen w-full bg-white">
-      <AuthBrandPanel />
+      <AuthBrandPanel
+        title={t("loginTitle")}
+        description={t("loginDescription")}
+        imageAlt={t("loginAlt")}
+      />
 
       <AuthFormPanel>
         <div className="space-y-8">
@@ -28,3 +33,4 @@ export default async function LoginPage({
     </main>
   );
 }
+import { getTranslations } from "next-intl/server";

@@ -35,6 +35,7 @@ import { TravelerProfilesModule } from './modules/traveler-profiles/traveler-pro
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { ReportsModule } from './modules/reports/reports.module';
 import { AdminModule } from './modules/admin/admin.module';
+import { EmergencyContactsModule } from './modules/emergency-contacts/emergency-contacts.module';
 @Module({
   imports: [
     ConfigModule.forRoot({ 
@@ -54,6 +55,7 @@ import { AdminModule } from './modules/admin/admin.module';
     NotificationsModule,
     ReportsModule,
     AdminModule,
+    EmergencyContactsModule,
     UsersModule, 
     PlacesModule,
     TripsModule,
